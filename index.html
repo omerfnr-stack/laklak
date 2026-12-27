@@ -98,11 +98,11 @@ textarea{resize:vertical;min-height:44px}
   .slot{display:flex;flex-direction:column;gap:7px;padding:14px 16px;background:var(--coal);color:var(--mute);font-size:15px}
   .slot a{align-self:flex-start;font:700 19px/1.05 var(--display);letter-spacing:.06em;color:var(--lak);text-decoration:none;border-bottom:1.5px solid var(--lak)}
   .slot a.more{margin-top:6px;font-size:16px;border-bottom-width:1px}
-  .embed{display:flex;justify-content:center;background:var(--coal);padding:0 8px;border-bottom:1px solid var(--line)}
+  .embed{display:flex;justify-content:center;background:var(--coal)}
   .embed:empty{display:none}
   .embed>*{margin:0 auto!important}
-  .embed iframe{min-width:0!important;max-width:100%!important}
-  .embed blockquote{padding:14px 8px;border:0;background:none;color:var(--mute);font-size:15px}
+  .embed iframe{width:100%!important;box-sizing:border-box!important;min-width:0!important;max-width:540px!important}      /* Instagram's script gives its frame no width of its own */
+  .embed blockquote{width:100%;box-sizing:border-box;padding:14px 16px;border:0;background:none;color:var(--mute);font-size:15px}
   .embed blockquote a{color:inherit}
   .site .acts,.site .origin{display:none}
   .ix-head{margin:0;font:700 30px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;color:var(--lak);flex:1;padding-top:6px}
