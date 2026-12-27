@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laklak canlı duvar</title>
 <meta name="description" content="Laklak, dillere pelesenk olmuş sözlerin canlı duvarı. Laklak'ın Instagram ve Facebook arşivindeki her söz paylaşıldığı gün doğar, hızla şişer, bir süre zirvede kalır, yavaşça söner ve duvardan düşer; en güçlü olan diğerlerini küçültür.">
+<link rel="preconnect" href="https://www.instagram.com">
 <link href="https://fonts.googleapis.com/css2?family=Khand:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -303,16 +304,21 @@ function srcUrl(e) { return e.s === 'f' ? 'https://www.facebook.com/laklak.co/po
 // If Instagram does not answer, the line "Instagram'da aç" stays in the box and the card under it carries the link.
 document.documentElement.classList.add('site');      // one's own site: the panel is the saying and its post, nothing else
 let igLib = null;
+function igReady() { return igLib || (igLib = new Promise((ok, no) => { const s = document.createElement('script'); s.async = true; s.src = 'https://www.instagram.com/embed.js'; s.onload = ok; s.onerror = no; document.head.append(s); })); }
 function embedOf(e) {
   if (e.s !== 'i') return null;
   const box = el('div', 'embed'), q = el('blockquote', 'instagram-media'), a = el('a', '', "Instagram'da aç ↗");
   a.href = srcUrl(e); a.target = '_blank'; a.rel = 'noopener noreferrer';
   q.setAttribute('data-instgrm-permalink', srcUrl(e)); q.setAttribute('data-instgrm-version', '14');
   q.append(a); box.append(q);
-  if (!igLib) igLib = new Promise((ok, no) => { const s = document.createElement('script'); s.async = true; s.src = 'https://www.instagram.com/embed.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
-  igLib.then(() => { const ig = window.instgrm; if (ig && ig.Embeds) ig.Embeds.process(); }).catch(() => {});
+  // Instagram's frame opens on the post's first picture, which is the saying itself in big letters: once the frame stands,
+  // the panel's own title would only say it a second time, so it steps back (it stays for screen readers).
+  const mo = new MutationObserver(() => { if (!box.querySelector('iframe')) return; mo.disconnect(); if (box.isConnected) $('pTitle').classList.add('sr'); });
+  mo.observe(box, { childList: true, subtree: true });
+  igReady().then(() => { const ig = window.instgrm; if (ig && ig.Embeds) ig.Embeds.process(); }).catch(() => {});
   return box;
 }
+setTimeout(() => igReady().catch(() => {}), 1500);      // Instagram's script is ready before the first saying is opened
 // Shared data is untrusted: keep only the fields and shapes the page knows.
 function mkDoc(id, x) {
   if (!x || typeof x.text !== 'string') return null;
@@ -1352,7 +1358,7 @@ function renderPanel() {
   const key = [id, d.asset || '', d.link || '', isLak, src.map(e => e.s + e.c).join(',')].join('|');
   if (key !== mediaKey) {
     mediaKey = key;
-    const m = $('pMedia'); m.replaceChildren(); m.hidden = !isLak;
+    const m = $('pMedia'); m.replaceChildren(); m.hidden = !isLak; $('pTitle').classList.remove('sr');
     if (isLak) {
       if (d.asset) {
         if (/^video\//.test(d.mime)) { const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = '/_blob/' + d.asset; m.append(v); }
