@@ -111,16 +111,16 @@ textarea{resize:vertical;min-height:44px}
   .embed iframe{display:block;border:0;width:100%}
   .embed-t iframe{width:min(100%,318px);aspect-ratio:9/16}
   .embed-y iframe{aspect-ratio:16/9}
-  .embed-x,.embed-r{background:var(--coal);padding:0 8px}
-  .embed-x>*,.embed-r>*{margin:0 auto!important}
+  .embed-x{background:var(--coal);padding:0 8px}
+  .embed-x>*{margin:0 auto!important}
   .embed-x iframe{color-scheme:light}      /* X's frame is a page of the light scheme: told so, the browser no longer paints a white sheet behind its round corners */
   .embed-g{border-bottom:0}
   .embed-g iframe{width:min(100%,calc(min(60vh,460px)*var(--ga,1)));aspect-ratio:var(--ga,1)}
   .embed-x.wait{display:flex;min-height:150px;position:relative}
   .embed-x.wait::after{content:'';position:absolute;left:50%;top:50%;width:36px;height:3px;margin:-2px 0 0 -18px;border-radius:2px;background:var(--lak);opacity:.5;animation:wait .9s ease-in-out infinite alternate}
   @keyframes wait{to{opacity:.12;transform:scaleX(.45)}}
-  .embed-r blockquote{margin:0;padding:14px 8px}
-  .embed-r blockquote a{color:var(--mute);font-size:15px}
+  .embed-m{background:var(--coal);border-bottom:0}
+  .embed-m iframe{height:min(64vh,560px);border:1px solid var(--line);border-radius:10px;background:var(--coal)}      /* its height is then set to what is left of the panel (fillFrames) */
   .slot a.hl{font:600 17px/1.3 var(--body);letter-spacing:0;color:var(--paper);border-bottom:0;text-decoration:underline;text-decoration-color:var(--lak);text-underline-offset:3px;overflow-wrap:anywhere}
   .site .acts,.site .origin{display:none}
   .site .p-head{flex-wrap:wrap;gap:8px 10px}
@@ -283,7 +283,7 @@ const EMBED = /*EMBED*/true;      // true in the build for one's own site: the s
 const LOCAL_NOTE = EMBED ? '' : 'Yerel mod: kaydedilmiyor';
 // One's own site: the panel is the saying and its post, nothing else. The saying is named once, small, in the panel's top
 // row beside the close button, wearing its tile's colour: the tile that was popped, landed in the panel.
-if (EMBED) { document.documentElement.classList.add('site'); $('pChips').before($('pTitle')); if (window.ResizeObserver) new ResizeObserver(() => tagFit()).observe($('panel')); }
+if (EMBED) { document.documentElement.classList.add('site'); $('pChips').before($('pTitle')); if (window.ResizeObserver) new ResizeObserver(() => { tagFit(); fillFrames(); }).observe($('panel')); }
 const EDGE = 1.2;                  // the lead a challenger needs to take the top
 // Room. Every saying on the wall keeps a floor it can be read in: ROOM of the wall is shared out that way, and a floor is never
 // under A_UNIT px² for a short saying. What is left goes by strength, in two parts. TOP of it goes to whoever is at the very top
@@ -332,17 +332,19 @@ function ago(t) {
 const AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 // Archive dates read the same for everyone: the day it was in Türkiye (UTC+3 all year since 2016).
 function gun(ms) { const d = new Date(ms + 3 * 3600e3); return isFinite(d) ? d.getUTCDate() + ' ' + AYLAR[d.getUTCMonth()] + ' ' + d.getUTCFullYear() : ''; }
-const SRC = { x: 'X', t: 'TikTok', r: 'Reddit', y: 'YouTube', w: 'Web' };
-const OPEN = { x: "Gönderiyi X'te aç ↗", t: "TikTok'ta izle ↗", r: "Gönderiyi Reddit'te aç ↗", y: "YouTube'da izle ↗", w: 'Haberi oku ↗' };
-const UNIT = { x: 'beğeni', t: 'izlenme', r: 'oy', y: 'izlenme', w: '' };
+// m: a meme's own page on MemeStand (its picture, what it means, whom MemeStand credits), by the page's slug.
+// A source the page does not know (a Reddit post, say: none can be opened from where this page is made, so none is taken) is left out.
+const SRC = { x: 'X', t: 'TikTok', y: 'YouTube', w: 'Web', m: 'MemeStand' };
+const OPEN = { x: "Gönderiyi X'te aç ↗", t: "TikTok'ta izle ↗", y: "YouTube'da izle ↗", w: 'Haberi oku ↗', m: "Memi MemeStand'de gör ↗" };
+const UNIT = { x: 'beğeni', t: 'izlenme', y: 'izlenme', w: '', m: '' };
 function srcUrl(e) {
   return e.s === 'x' ? 'https://x.com/' + (e.u || 'i') + '/status/' + e.c
     : e.s === 't' ? 'https://www.tiktok.com/@' + (e.u || '') + '/video/' + e.c
-    : e.s === 'r' ? 'https://www.reddit.com/r/' + (e.u || 'all') + '/comments/' + e.c + '/'
     : e.s === 'y' ? 'https://www.youtube.com/watch?v=' + e.c
+    : e.s === 'm' ? 'https://memestand.com/meme/' + e.c + '/'
     : e.h || '#';
 }
-const whoOf = e => e.s === 'r' ? 'r/' + (e.u || '') : e.s === 'x' || e.s === 't' ? '@' + (e.u || '') : (e.u || '');
+const whoOf = e => e.s === 'x' || e.s === 't' ? '@' + (e.u || '') : e.s === 'm' ? '' : (e.u || '');
 const big = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '').replace('.', ',') + ' Mn' : n >= 1e4 ? (n / 1e3).toFixed(1).replace(/\.0$/, '').replace('.', ',') + ' B' : n.toLocaleString('tr-TR');
 // The source post itself, shown by its platform's own player or widget. A TikTok or YouTube video starts by itself as the
 // saying is opened, without sound. A tweet's video or GIF does not: X's card has no such thing, and X's store does not
@@ -350,6 +352,8 @@ const big = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '').replace('.'
 // hangs on a tweet's video. A tweet's GIF waits under X's play button, unless the same GIF is also on Tenor (g): then
 // Tenor's own frame, which moves by itself, stands above X's card and the card is shown without its media.
 // A tweet that only quotes a post with a video (nm) is shown with media hidden: the words of both posts and no player.
+// A meme's page on MemeStand (m) is shown as it is, in a frame, from its content on (#content): the picture and what it
+// means. Its links to other sites open in a new tab; MemeStand sends no header against being shown in a frame (28 Dec 2026).
 // A platform's script is fetched once. Where a post cannot be shown here (an article, a tweet that is gone, a script that is
 // blocked), one plain line links to it instead.
 const libs = {}, X_JS = 'https://platform.twitter.com/widgets.js';
@@ -404,13 +408,20 @@ function embedOf(e) {
   if (e.s === 'x') tweetInto(box, e, !!e.nm);
   else if (e.s === 't') box.append(frameOf('https://www.tiktok.com/player/v1/' + e.c + '?autoplay=1&loop=1&rel=0', 'TikTok video'));
   else if (e.s === 'y') box.append(frameOf('https://www.youtube.com/embed/' + e.c + '?autoplay=1&mute=1&playsinline=1&rel=0', 'YouTube video'));
-  else if (e.s === 'r') {
-    const q = el('blockquote', 'reddit-embed-bq'), a = el('a', '', 'r/' + (e.u || '')), s = document.createElement('script');
-    a.href = srcUrl(e); a.target = '_blank'; a.rel = 'noopener noreferrer'; q.dataset.embedTheme = 'dark'; q.dataset.embedHeight = '520'; q.append(a);
-    s.async = true; s.charset = 'UTF-8'; s.src = 'https://embed.reddit.com/widgets.js';
-    box.append(q, s);
-  } else return plainOf(e);
+  else if (e.s === 'm') box.append(frameOf(srcUrl(e) + '#content', 'MemeStand'));
+  else return plainOf(e);
   return box;
+}
+// A page shown in a frame takes what is left of the panel under the tag, so that there is one thing to scroll: the page.
+// It is first given all the room down to the panel's lower edge, then drawn in by whatever the panel still overflows
+// (the gap to what follows it in the panel). Under 300 px it stops shrinking and the panel scrolls.
+function fillFrames() {
+  const f = document.querySelector('#pMedia .embed-m iframe');
+  if (!f || panel.hidden) return;
+  const MIN = 300, room = Math.floor(panel.getBoundingClientRect().bottom - parseFloat(getComputedStyle(panel).paddingBottom) - f.getBoundingClientRect().top + panel.scrollTop);
+  f.style.height = Math.max(MIN, room) + 'px';
+  const over = panel.scrollHeight - panel.clientHeight;
+  if (over > 0 && room - over >= MIN) f.style.height = room - over + 'px';
 }
 // TikTok's player does not always start by itself, even where its address asks it to (seen on the live page: after a real
 // click it stood on its first frame). It says when it is ready, so the page then asks it to play, without sound: a video
@@ -1598,6 +1609,7 @@ function renderPanel() {
       }
     }
   }
+  if (EMBED) fillFrames();
   const o = $('pOrigin'); o.hidden = !d.origin; setText(o, d.origin || '');
   $('pPump').hidden = !nd;
   $('pBack').hidden = !(isLak && isGone(id));
@@ -1856,7 +1868,7 @@ function start(saved) {
   if (saved.tau != null && isFinite(+saved.tau) && +saved.tau >= 0 && +saved.tau < T.end) t0 = +saved.tau;
   seek(t0); booted = true; drawRiver(); syncUi();
   requestAnimationFrame(frame);
-  const inked = () => { measureFonts(); fontOk = true; wake(); if (EMBED) tagFit(); };
+  const inked = () => { measureFonts(); fontOk = true; wake(); if (EMBED) { tagFit(); fillFrames(); } };
   setTimeout(inked, 1500);
   if (document.fonts && document.fonts.load) document.fonts.load('700 100px Khand').then(inked, inked); else inked();
   if (typeof saved.draft === 'string') $('draft').value = saved.draft;
