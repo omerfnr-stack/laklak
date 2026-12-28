@@ -281,7 +281,7 @@ const EMBED = /*EMBED*/true;      // true in the build for one's own site: the s
 const LOCAL_NOTE = EMBED ? '' : 'Yerel mod: kaydedilmiyor';
 // One's own site: the panel is the saying and its post, nothing else. The saying is named once, small, in the panel's top
 // row beside the close button, wearing its tile's colour: the tile that was popped, landed in the panel.
-if (EMBED) { document.documentElement.classList.add('site'); $('pChips').before($('pTitle')); }
+if (EMBED) { document.documentElement.classList.add('site'); $('pChips').before($('pTitle')); if (window.ResizeObserver) new ResizeObserver(() => tagFit()).observe($('panel')); }
 const EDGE = 1.2;                  // the lead a challenger needs to take the top
 // Room. Every saying on the wall keeps a floor it can be read in: ROOM of the wall is shared out that way, and a floor is never
 // under A_UNIT px² for a short saying. What is left goes by strength, in two parts. TOP of it goes to whoever is at the very top
@@ -360,6 +360,22 @@ function plainOf(e) {
   a.href = srcUrl(e); a.target = '_blank'; a.rel = 'noopener noreferrer';
   slot.append(a, el('span', '', [e.s === 'w' ? '' : SRC[e.s], whoOf(e)].filter(Boolean).join(' · ')));
   return slot;
+}
+// A long saying wraps in its tag. The tag is then drawn in to the width of its longest line, so that it stays a tag
+// beside the close button and does not become a bar across the panel.
+let tagKey = '';
+function tagFit() {
+  const h = $('pTitle');
+  if (panel.hidden || !h.firstChild) return;
+  const key = h.textContent + '|' + panel.clientWidth + '|' + fontOk;
+  if (key === tagKey) return;
+  tagKey = key; h.style.width = '';
+  const r = document.createRange(); r.selectNodeContents(h);
+  const lines = r.getClientRects();
+  if (lines.length < 2) return;                    // one line: the tag already ends where its words end
+  let w = 0; for (const q of lines) if (q.width > w) w = q.width;
+  const cs = getComputedStyle(h);
+  if (w) h.style.width = Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) + 1 + 'px';
 }
 function embedOf(e) {
   const box = el('div', 'embed embed-' + e.s);
@@ -1524,7 +1540,7 @@ function renderPanel() {
   if (!d) { closePanel(); return; }
   const isLak = d.k === 'laklak', n = lakN.get(id) || 0, nd = N.get(id);
   panel.style.setProperty('--lak', PAL[hueOf(id)].base);         // the panel wears the colour of its tile
-  setText($('pTitle'), up(d.text));
+  setText($('pTitle'), up(d.text)); if (EMBED) tagFit();
   const chips = $('pChips'); chips.replaceChildren();
   if (!isLak) chips.append(el('span', 'chip', 'Aday · ' + Math.min(n, PROMOTE) + '/' + PROMOTE + ' LAK'));
   else if (d.p) chips.append(el('span', 'chip on', 'Yorumdan doğdu'));
@@ -1684,6 +1700,10 @@ function endPress(cancel) {
 }
 cv.addEventListener('pointerup', () => endPress(false));
 cv.addEventListener('pointercancel', () => endPress(true));
+// A tap opens the panel, on a phone right under the finger. The browser follows every tap with a click of its own, aimed at
+// whatever lies under the finger by then: the link or the player that has just appeared there. Ending the touch here
+// keeps that second click from being made at all (the wall itself listens to presses, not to clicks).
+cv.addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 // Keyboard: arrows walk to the nearest cell in that direction, Enter pops and opens it.
 cv.addEventListener('keydown', e => {
@@ -1817,7 +1837,7 @@ function start(saved) {
   if (saved.tau != null && isFinite(+saved.tau) && +saved.tau >= 0 && +saved.tau < T.end) t0 = +saved.tau;
   seek(t0); booted = true; drawRiver(); syncUi();
   requestAnimationFrame(frame);
-  const inked = () => { measureFonts(); fontOk = true; wake(); };
+  const inked = () => { measureFonts(); fontOk = true; wake(); if (EMBED) tagFit(); };
   setTimeout(inked, 1500);
   if (document.fonts && document.fonts.load) document.fonts.load('700 100px Khand').then(inked, inked); else inked();
   if (typeof saved.draft === 'string') $('draft').value = saved.draft;

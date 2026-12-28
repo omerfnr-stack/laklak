@@ -1602,6 +1602,10 @@ function endPress(cancel) {
 }
 cv.addEventListener('pointerup', () => endPress(false));
 cv.addEventListener('pointercancel', () => endPress(true));
+// A tap opens the panel, on a phone right under the finger. The browser follows every tap with a click of its own, aimed at
+// whatever lies under the finger by then: the link or the player that has just appeared there. Ending the touch here
+// keeps that second click from being made at all (the wall itself listens to presses, not to clicks).
+cv.addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 // Keyboard: arrows walk to the nearest cell in that direction, Enter pops and opens it.
 cv.addEventListener('keydown', e => {
