@@ -342,8 +342,10 @@ function srcUrl(e) {
 }
 const whoOf = e => e.s === 'r' ? 'r/' + (e.u || '') : e.s === 'x' || e.s === 't' ? '@' + (e.u || '') : (e.u || '');
 const big = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : n.toLocaleString('en-US');
-// The source post itself, shown by its platform's own player or widget. A TikTok or YouTube video starts as the saying is
-// opened; a tweet's video does not (X's player has no such thing), which is why no saying here hangs on a tweet's video.
+// The source post itself, shown by its platform's own player or widget. A TikTok or YouTube video starts by itself as the
+// saying is opened, without sound. A tweet's video or GIF does not: X's card has no such thing, and X's store does not
+// give its files to a page of another site (403), so the page cannot play them itself either. That is why no saying here
+// hangs on a tweet's video; a tweet's GIF waits under X's play button.
 // A tweet that only quotes a post with a video (nm) is shown with media hidden: the words of both posts and no player.
 // A platform's script is fetched once. Where a post cannot be shown here (an article, a tweet that is gone, a script that is
 // blocked), one plain line links to it instead.
@@ -377,16 +379,22 @@ function tagFit() {
   const cs = getComputedStyle(h);
   if (w) h.style.width = Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) + 1 + 'px';
 }
+// X's own card for a tweet, drawn into box, as it looks on X; its place is held while X draws it. `bare`: without the
+// tweet's media. Where X cannot show the tweet (gone, or X not reachable), its own words stand there, linked.
+function tweetInto(box, e, bare) {
+  box.classList.add('wait');
+  const plain = () => { if (box.isConnected) box.replaceWith(plainOf(e)); };
+  const o = { theme: 'dark', dnt: true, conversation: 'none', align: 'center' };
+  if (bare) o.cards = 'hidden';
+  lib(X_JS).then(() => new Promise((ok, no) => { const tw = window.twttr; if (tw && tw.ready) tw.ready(ok); else no(); }))
+    .then(t => t.widgets.createTweet(e.c, box, o)).then(n => { box.classList.remove('wait'); if (!n) plain(); }).catch(plain);
+  return box;
+}
 function embedOf(e) {
   const box = el('div', 'embed embed-' + e.s);
-  if (e.s === 'x') {
-    // A tweet is the saying in its own words, shown as it looks on X. Its place is held while X draws it.
-    box.classList.add('wait');
-    const plain = () => { if (box.isConnected) box.replaceWith(plainOf(e)); };
-    lib(X_JS).then(() => new Promise((ok, no) => { const tw = window.twttr; if (tw && tw.ready) tw.ready(ok); else no(); }))
-      .then(t => t.widgets.createTweet(e.c, box, e.nm ? { theme: 'dark', dnt: true, conversation: 'none', align: 'center', cards: 'hidden' } : { theme: 'dark', dnt: true, conversation: 'none', align: 'center' })).then(n => { box.classList.remove('wait'); if (!n) plain(); }).catch(plain);
-  } else if (e.s === 't') box.append(frameOf('https://www.tiktok.com/player/v1/' + e.c + '?autoplay=1&rel=0', 'TikTok video'));
-  else if (e.s === 'y') box.append(frameOf('https://www.youtube.com/embed/' + e.c + '?autoplay=1&playsinline=1&rel=0', 'YouTube video'));
+  if (e.s === 'x') tweetInto(box, e, !!e.nm);
+  else if (e.s === 't') box.append(frameOf('https://www.tiktok.com/player/v1/' + e.c + '?autoplay=1&loop=1&rel=0', 'TikTok video'));
+  else if (e.s === 'y') box.append(frameOf('https://www.youtube.com/embed/' + e.c + '?autoplay=1&mute=1&playsinline=1&rel=0', 'YouTube video'));
   else if (e.s === 'r') {
     const q = el('blockquote', 'reddit-embed-bq'), a = el('a', '', 'r/' + (e.u || '')), s = document.createElement('script');
     a.href = srcUrl(e); a.target = '_blank'; a.rel = 'noopener noreferrer'; q.dataset.embedTheme = 'dark'; q.dataset.embedHeight = '520'; q.append(a);
@@ -396,8 +404,9 @@ function embedOf(e) {
   return box;
 }
 // TikTok's player does not always start by itself, even where its address asks it to (seen on the live page: after a real
-// click it stood on its first frame). It says when it is ready, so the page then asks it to play: with sound, and if the
-// browser will not let a video sound (no click came before it), without.
+// click it stood on its first frame). It says when it is ready, so the page then asks it to play, without sound: a video
+// without sound may start in every browser, and the wall stays quiet until the viewer turns the sound on in the player.
+// Asked once more a moment later if it still stands.
 let tkFrame = null, tkPlaying = false, tkTimer = 0;
 function tk(f, type) { try { f.contentWindow.postMessage({ type, 'x-tiktok-player': true }, 'https://www.tiktok.com'); } catch (e) {} }
 window.addEventListener('message', ev => {
@@ -409,7 +418,7 @@ window.addEventListener('message', ev => {
   if (!d || d['x-tiktok-player'] !== true) return;
   if (d.type === 'onPlayerReady') {
     tkFrame = f; tkPlaying = false; clearTimeout(tkTimer);
-    tk(f, 'unMute'); tk(f, 'play');
+    tk(f, 'mute'); tk(f, 'play');
     tkTimer = setTimeout(() => { if (tkFrame === f && f.isConnected && !tkPlaying) { tk(f, 'mute'); tk(f, 'play'); } }, 1200);
   } else if (d.type === 'onStateChange' && d.value === 1 && tkFrame === f) tkPlaying = true;
 });
