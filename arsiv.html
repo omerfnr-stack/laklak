@@ -243,6 +243,9 @@ const W_COMMENT = 1.5, W_LAK = 3, W_LAK_PARENT = 1, HEAT_CAP = 10;
 const PROMOTE = 3;                 // LAKs that turn a candidate into a laklak
 const SHORT = 48;                  // longest comment that can become a candidate
 const A_MIN = 6200, GUT = 4, PAD = 0.9;
+// How much of its biggest possible size a saying's text keeps when it moves toward the middle of its cell: big type can
+// spare a fifth, type of 10 px and under next to nothing (there, being read comes first).
+const KEEP_BIG = 0.8, KEEP_SMALL = 0.95, FS_MAX = 170;
 // The wall holds as many sayings as can keep readable text; of those alive at a moment, the strongest are on it.
 const A_CELL = 11500, K_MIN = 40, K_MAX = 72;
 // Life. A saying is born when it was posted, rises fast, stays on top for a while, fades slowly and drops off the wall.
@@ -506,18 +509,107 @@ function reach(nd, x, y, dx, dy) {
   }
   return s === Infinity ? 0 : s;
 }
-// Largest box of half extents f*(hx, hy) inside the cell; nudges the centre toward the roomy side.
-function fitRect(nd, hx, hy) {
-  let best = 0, bx = C.x, by = C.y, x = C.x, y = C.y;
-  for (let it = 0; it < 6; it++) {
-    const f1 = reach(nd, x, y, hx, hy), f2 = reach(nd, x, y, -hx, hy), f3 = reach(nd, x, y, -hx, -hy), f4 = reach(nd, x, y, hx, -hy);
-    const f = Math.min(f1, f2, f3, f4);
-    if (f > best) { best = f; bx = x; by = y; }
-    x += 0.3 * hx * ((f1 - f) - (f2 - f) - (f3 - f) + (f4 - f));
-    y += 0.3 * hy * ((f1 - f) + (f2 - f) - (f3 - f) - (f4 - f));
+// The middle of a cell as the eye takes it, left in C: half way between its centre of area and the point that halves
+// both the line across it and the line down it. In an even cell the two are one point; in a wedge the first sits low in
+// the wide end and the second half way up.
+function middle(nd) {
+  let x = nd.icx, y = nd.icy;
+  for (let i = 0; i < 4; i++) {
+    x += (reach(nd, x, y, 1, 0) - reach(nd, x, y, -1, 0)) / 2;
+    y += (reach(nd, x, y, 0, 1) - reach(nd, x, y, 0, -1)) / 2;
+  }
+  if (!(reach(nd, x, y, 1, 0) > 0)) { x = nd.icx; y = nd.icy; }
+  C.x = (x + nd.icx) / 2; C.y = (y + nd.icy) / 2;
+}
+// Placing a text in its cell. A text's shape is the hull of its lines' boxes (L.ox, L.oy: their corners around the middle
+// of the block, per pixel of type size), so a short line may reach into a narrow end of the cell. SUP holds, for every
+// edge of the cell, how far that shape reaches toward the edge per pixel of type size: centred on p and set at size f,
+// the text stays inside edge i while  n_i·p + f·SUP[i] <= b_i.
+const SUP = new Float64Array(MAXV), FIT_EPS = 1e-6;
+function support(nd, L) {
+  const e = nd.en, ox = L.ox, oy = L.oy, k = ox.length;
+  for (let i = 0; i < nd.in; i++) {
+    const nx = e[i * 3], ny = e[i * 3 + 1];
+    let m = 0;
+    for (let c = 0; c < k; c++) { const v = nx * ox[c] + ny * oy[c]; if (v > m) m = v; }
+    SUP[i] = m;
+  }
+}
+// The largest type size at which the text centred on (x, y) stays inside the cell.
+function fitHere(nd, x, y) {
+  const e = nd.en;
+  let f = Infinity;
+  for (let i = 0; i < nd.in; i++) { const m = SUP[i]; if (m > 0) { const r = (e[i * 3 + 2] - e[i * 3] * x - e[i * 3 + 1] * y) / m; if (r < f) f = r; } }
+  return f > 0 && f < Infinity ? f : 0;
+}
+// Whether the text set at size f and centred on (x, y) is inside the cell.
+function fitsAt(nd, f, x, y) {
+  const e = nd.en;
+  for (let i = 0; i < nd.in; i++) if (e[i * 3] * x + e[i * 3 + 1] * y + SUP[i] * f > e[i * 3 + 2] + FIT_EPS) return false;
+  return true;
+}
+// The largest type size at which the text fits its cell anywhere, with the place where it does, left in C. The largest
+// size is reached where three of the bounds above meet; a cell has a handful of edges, so every three of them are tried.
+function fitMost(nd) {
+  const e = nd.en, n = nd.in;
+  let best = 0, bx = nd.icx, by = nd.icy;
+  for (let i = 0; i < n - 2; i++) {
+    const a0 = e[i * 3], a1 = e[i * 3 + 1], a2 = SUP[i], a3 = e[i * 3 + 2];
+    if (!(a2 > 0)) continue;
+    for (let j = i + 1; j < n - 1; j++) {
+      const b0 = e[j * 3], b1 = e[j * 3 + 1], b2 = SUP[j], b3 = e[j * 3 + 2];
+      if (!(b2 > 0)) continue;
+      for (let l = j + 1; l < n; l++) {
+        const c0 = e[l * 3], c1 = e[l * 3 + 1], c2 = SUP[l], c3 = e[l * 3 + 2];
+        if (!(c2 > 0)) continue;
+        const det = a0 * (b1 * c2 - b2 * c1) - a1 * (b0 * c2 - b2 * c0) + a2 * (b0 * c1 - b1 * c0);
+        if (det > -1e-9 && det < 1e-9) continue;
+        const f = (a0 * (b1 * c3 - b3 * c1) - a1 * (b0 * c3 - b3 * c0) + a3 * (b0 * c1 - b1 * c0)) / det;
+        if (!(f > best)) continue;
+        const x = (a3 * (b1 * c2 - b2 * c1) - a1 * (b3 * c2 - b2 * c3) + a2 * (b3 * c1 - b1 * c3)) / det,
+          y = (a0 * (b3 * c2 - b2 * c3) - a3 * (b0 * c2 - b2 * c0) + a2 * (b0 * c3 - b3 * c0)) / det;
+        if (fitsAt(nd, f, x, y)) { best = f; bx = x; by = y; }
+      }
+    }
   }
   C.x = bx; C.y = by;
   return best;
+}
+// The place nearest to (mx, my) at which the text still fits at size f, left in C. Those places are a smaller cell inside
+// the cell, every edge moved inward by what the text needs. Nearest is (mx, my) itself when it lies within; otherwise a
+// point straight across an edge it is beyond, or a corner.
+function nearest(nd, f, mx, my) {
+  if (fitsAt(nd, f, mx, my)) { C.x = mx; C.y = my; return true; }
+  const e = nd.en, n = nd.in;
+  let bd = Infinity, bx = 0, by = 0;
+  for (let i = 0; i < n; i++) {
+    if (!(SUP[i] > 0)) continue;
+    const nx = e[i * 3], ny = e[i * 3 + 1], ci = e[i * 3 + 2] - SUP[i] * f, over = nx * mx + ny * my - ci;
+    if (over > 0 && over < bd) { const x = mx - over * nx, y = my - over * ny; if (fitsAt(nd, f, x, y)) { bd = over; bx = x; by = y; } }
+    for (let j = i + 1; j < n; j++) {
+      if (!(SUP[j] > 0)) continue;
+      const ux = e[j * 3], uy = e[j * 3 + 1], cj = e[j * 3 + 2] - SUP[j] * f, det = nx * uy - ny * ux;
+      if (det > -1e-9 && det < 1e-9) continue;
+      const x = (ci * uy - ny * cj) / det, y = (nx * cj - ci * ux) / det, d = Math.hypot(x - mx, y - my);
+      if (d < bd && fitsAt(nd, f, x, y)) { bd = d; bx = x; by = y; }
+    }
+  }
+  if (bd === Infinity) return false;
+  C.x = bx; C.y = by;
+  return true;
+}
+// Where a layout goes in its cell, left in C, and how big it can be there. The roomiest spot gives the biggest type, but in
+// a cell that narrows it lies in the wide end and leaves the rest empty. So the text gives up a little size (KEEP; less
+// when the type is already small) and goes as near to the middle (mx, my) as that allows.
+function fitText(nd, L, mx, my) {
+  support(nd, L);
+  const best = fitMost(nd);
+  if (!(best > 0)) { C.x = nd.icx; C.y = nd.icy; return fitHere(nd, C.x, C.y); }
+  const bx = C.x, by = C.y;
+  // (type is never set larger than FS_MAX: room beyond that is not worth leaving the middle for)
+  const want = Math.min(FS_MAX / PAD, best * clamp(KEEP_BIG + (KEEP_SMALL - KEEP_BIG) * (22 - best * PAD) / 12, KEEP_BIG, KEEP_SMALL));
+  if (!nearest(nd, want, mx, my)) { C.x = bx; C.y = by; return best; }
+  return fitHere(nd, C.x, C.y);
 }
 
 /* ───────────── 5. Text ───────────── */
@@ -543,9 +635,16 @@ function buildLay(text) {
         rec(end, left - 1, cuts.concat([[start, end]]), Math.max(mx, w));
       }
     })(0, k, [], 0);
-    if (best) lays.push({ k, maxW: best.maxW, h: (k - 1) * M.lh + M.asc + M.desc, lines: best.cuts.map(c => words.slice(c[0], c[1]).join(' ')) });
+    if (best) lays.push(boxed({ k, maxW: best.maxW, h: (k - 1) * M.lh + M.asc + M.desc, lines: best.cuts.map(c => words.slice(c[0], c[1]).join(' ')) }, best.cuts.map(c => wid(c[0], c[1]))));
   }
-  return lays.length ? lays : [{ k: 1, maxW: 100, h: M.asc + M.desc, lines: [text] }];
+  return lays.length ? lays : [boxed({ k: 1, maxW: 100, h: M.asc + M.desc, lines: [text] }, [100])];
+}
+// The corners of every line's box around the middle of the block, per pixel of type size (the layout is measured at 100 px).
+function boxed(L, widths) {
+  const k = widths.length, H = M.asc + M.desc;
+  L.ox = new Float32Array(4 * k); L.oy = new Float32Array(4 * k);
+  widths.forEach((w, i) => { const hw = w / 200, y0 = (i * M.lh - L.h / 2) / 100, y1 = (i * M.lh + H - L.h / 2) / 100; L.ox.set([hw, -hw, -hw, hw], 4 * i); L.oy.set([y0, y0, y1, y1], 4 * i); });
+  return L;
 }
 function fitAll() {
   const now = performance.now();
@@ -555,12 +654,13 @@ function fitAll() {
     if (!nd.lay) { nd.lay = buildLay(nd.text); nd.k = 0; }
     const hold = nd.k && now - nd.kAt < 1000 ? 1.35 : 1.12;
     let bestS = -1, bk = 1, bf = 0, bx = nd.icx, by = nd.icy;
+    middle(nd);
+    const mx = C.x, my = C.y;
     for (const L of nd.lay) {
-      C.x = nd.icx; C.y = nd.icy;
-      const f = fitRect(nd, L.maxW / 200, L.h / 200), sc = L.k === nd.k ? f * hold : f;
+      const f = fitText(nd, L, mx, my), sc = L.k === nd.k ? f * hold : f;
       if (sc > bestS) { bestS = sc; bk = L.k; bf = f; bx = C.x; by = C.y; }
     }
-    const target = Math.min(170, bf * PAD);
+    const target = Math.min(FS_MAX, bf * PAD);
     nd.fs = (nd.k !== bk || target < nd.fs || !nd.fs) ? target : nd.fs + (target - nd.fs) * 0.18;
     if (nd.k !== bk) { nd.k = bk; nd.kAt = now; }
     nd.tx = bx; nd.ty = by;
