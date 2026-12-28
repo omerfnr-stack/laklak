@@ -114,6 +114,8 @@ textarea{resize:vertical;min-height:44px}
   .embed-x,.embed-r{background:var(--coal);padding:0 8px}
   .embed-x>*,.embed-r>*{margin:0 auto!important}
   .embed-x iframe{color-scheme:light}      /* X's frame is a page of the light scheme: told so, the browser no longer paints a white sheet behind its round corners */
+  .embed-g{border-bottom:0}
+  .embed-g iframe{width:min(100%,calc(min(60vh,460px)*var(--ga,1)));aspect-ratio:var(--ga,1)}
   .embed-x.wait{display:flex;min-height:150px;position:relative}
   .embed-x.wait::after{content:'';position:absolute;left:50%;top:50%;width:36px;height:3px;margin:-2px 0 0 -18px;border-radius:2px;background:var(--lak);opacity:.5;animation:wait .9s ease-in-out infinite alternate}
   @keyframes wait{to{opacity:.12;transform:scaleX(.45)}}
@@ -345,7 +347,8 @@ const big = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '').replace('.'
 // The source post itself, shown by its platform's own player or widget. A TikTok or YouTube video starts by itself as the
 // saying is opened, without sound. A tweet's video or GIF does not: X's card has no such thing, and X's store does not
 // give its files to a page of another site (403), so the page cannot play them itself either. That is why no saying here
-// hangs on a tweet's video; a tweet's GIF waits under X's play button.
+// hangs on a tweet's video. A tweet's GIF waits under X's play button, unless the same GIF is also on Tenor (g): then
+// Tenor's own frame, which moves by itself, stands above X's card and the card is shown without its media.
 // A tweet that only quotes a post with a video (nm) is shown with media hidden: the words of both posts and no player.
 // A platform's script is fetched once. Where a post cannot be shown here (an article, a tweet that is gone, a script that is
 // blocked), one plain line links to it instead.
@@ -392,6 +395,12 @@ function tweetInto(box, e, bare) {
 }
 function embedOf(e) {
   const box = el('div', 'embed embed-' + e.s);
+  if (e.s === 'x' && e.g) {
+    const both = document.createDocumentFragment(), g = el('div', 'embed embed-g'), f = frameOf('https://tenor.com/embed/' + e.g, 'GIF');
+    g.style.setProperty('--ga', String(e.ga || 1)); f.scrolling = 'no';      // the frame keeps the GIF's own shape, however low the window
+    g.append(f); both.append(g, tweetInto(box, e, true));
+    return both;
+  }
   if (e.s === 'x') tweetInto(box, e, !!e.nm);
   else if (e.s === 't') box.append(frameOf('https://www.tiktok.com/player/v1/' + e.c + '?autoplay=1&loop=1&rel=0', 'TikTok video'));
   else if (e.s === 'y') box.append(frameOf('https://www.youtube.com/embed/' + e.c + '?autoplay=1&mute=1&playsinline=1&rel=0', 'YouTube video'));
@@ -444,6 +453,7 @@ function mkDoc(id, x) {
       if (typeof e.via === 'string' && /^[\w .'-]{2,30}$/.test(e.via)) o.via = e.via;
       if (typeof e.h === 'string' && /^https:\/\/[\w.-]+\/[\w./-]*$/.test(e.h)) o.h = e.h.slice(0, 300);
       if (e.nm) o.nm = 1;      // a tweet that quotes a video: shown with media hidden
+      if (e.s === 'x' && typeof e.g === 'string' && /^\d{5,22}$/.test(e.g)) { o.g = e.g; o.ga = clamp(+e.ga || 1, 0.4, 2.5); }      // the tweet's GIF, as it is on Tenor: its id there, and its width over its height
       if (e.s !== 'w' || o.h) a.push(o);
     }
     if (a.length) d.src = a;
@@ -462,7 +472,7 @@ function rawOf(d, part) {
 /* ───────────── 3. State ───────────── */
 const BUILTIN = new Map();
 for (const a of SEED.L || []) {
-  const src = (a[2] || []).map(e => ({ s: e[0], c: e[1], t: e[2], u: e[3], l: e[4], P: e[5], cap: e[6], via: e[7], h: e[8], nm: e[9] }));
+  const src = (a[2] || []).map(e => ({ s: e[0], c: e[1], t: e[2], u: e[3], l: e[4], P: e[5], cap: e[6], via: e[7], h: e[8], nm: e[9], g: e[10], ga: e[11] }));
   let at = 0; for (const e of src) if (e.t && (!at || e.t < at)) at = e.t;
   const d = mkDoc(a[0], { k: 'laklak', text: a[1], at: at * 1000, src, origin: a[3] }); if (d) BUILTIN.set(d.id, d);
 }
