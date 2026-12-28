@@ -113,6 +113,7 @@ textarea{resize:vertical;min-height:44px}
   .embed-y iframe{aspect-ratio:16/9}
   .embed-x,.embed-r{background:var(--coal);padding:0 8px}
   .embed-x>*,.embed-r>*{margin:0 auto!important}
+  .embed-x iframe{color-scheme:light}      /* X's frame is a page of the light scheme: told so, the browser no longer paints a white sheet behind its round corners */
   .embed-x.wait{display:flex;min-height:150px;position:relative}
   .embed-x.wait::after{content:'';position:absolute;left:50%;top:50%;width:36px;height:3px;margin:-2px 0 0 -18px;border-radius:2px;background:var(--lak);opacity:.5;animation:wait .9s ease-in-out infinite alternate}
   @keyframes wait{to{opacity:.12;transform:scaleX(.45)}}
