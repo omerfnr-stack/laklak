@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Laklak canlı duvar</title>
-<meta name="description" content="Laklak, dillere pelesenk olmuş sözlerin canlı duvarı. Laklak'ın Instagram ve Facebook arşivindeki her söz paylaşıldığı gün doğar, hızla şişer, bir süre zirvede kalır, yavaşça söner ve duvardan düşer; en güçlü olan diğerlerini küçültür.">
-<link rel="preconnect" href="https://www.instagram.com">
+<title>Laklak · son bir ayın sözleri</title>
+<meta name="description" content="Laklak: 27 Kasım – 27 Aralık 2026 arasında internetin dilinden düşmeyen sözlerin canlı duvarı. X'te paylaşılmış 100 söz: her biri kaynak gönderisinin çıktığı gün doğar, şişer, bir süre tepede kalır, söner ve duvardan düşer; en güçlüsü ötekileri küçültür.">
+<link rel="preconnect" href="https://platform.twitter.com">
+<link rel="preconnect" href="https://cdn.syndication.twimg.com">
+<link rel="preconnect" href="https://www.tiktok.com">
+<link rel="preconnect" href="https://www.youtube.com">
 <link href="https://fonts.googleapis.com/css2?family=Khand:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -49,7 +52,7 @@ textarea{resize:vertical;min-height:44px}
 </style>
 <header class="top">
   <h1 class="logo">LAKLAK</h1>
-  <p class="slogan">Zannetme ki şöyle böyle bir söz, haydi söyle sen de böyle bir söz</p>
+  <p class="slogan">Dillere pelesenk olan sözler · 27 Kasım – 27 Aralık 2026</p>
   <button class="tool" id="allBtn" type="button" aria-expanded="false" title="Bütün sözlerin listesi">Tümü <span class="n" id="allN"></span></button>
   <button class="tool" id="addBtn" type="button" aria-expanded="false" hidden>+ Laklak</button>
   <form class="add" id="addForm" hidden>
@@ -99,12 +102,23 @@ textarea{resize:vertical;min-height:44px}
   .slot{display:flex;flex-direction:column;gap:7px;padding:14px 16px;background:var(--coal);color:var(--mute);font-size:15px}
   .slot a{align-self:flex-start;font:700 19px/1.05 var(--display);letter-spacing:.06em;color:var(--lak);text-decoration:none;border-bottom:1.5px solid var(--lak)}
   .slot a.more{margin-top:6px;font-size:16px;border-bottom-width:1px}
-  .embed{display:flex;justify-content:center;background:var(--coal)}
+  .slot+.slot{border-top:1px solid var(--line)}
+  .who{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 9px;font-size:13.5px}
+  .pf{font:700 15px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--paper)}
+  .cap{margin:0;color:var(--paper);font-size:15.5px;overflow-wrap:anywhere}
+  .embed{display:flex;justify-content:center;background:#000;border-bottom:1px solid var(--line)}
   .embed:empty{display:none}
-  .embed>*{margin:0 auto!important}
-  .embed iframe{width:100%!important;box-sizing:border-box!important;min-width:0!important;max-width:540px!important}      /* Instagram's script gives its frame no width of its own */
-  .embed blockquote{width:100%;box-sizing:border-box;padding:14px 16px;border:0;background:none;color:var(--mute);font-size:15px}
-  .embed blockquote a{color:inherit}
+  .embed iframe{display:block;border:0;width:100%}
+  .embed-t iframe{width:min(100%,318px);aspect-ratio:9/16}
+  .embed-y iframe{aspect-ratio:16/9}
+  .embed-x,.embed-r{background:var(--coal);padding:0 8px}
+  .embed-x>*,.embed-r>*{margin:0 auto!important}
+  .embed-x.wait{display:flex;min-height:150px;position:relative}
+  .embed-x.wait::after{content:'';position:absolute;left:50%;top:50%;width:36px;height:3px;margin:-2px 0 0 -18px;border-radius:2px;background:var(--lak);opacity:.5;animation:wait .9s ease-in-out infinite alternate}
+  @keyframes wait{to{opacity:.12;transform:scaleX(.45)}}
+  .embed-r blockquote{margin:0;padding:14px 8px}
+  .embed-r blockquote a{color:var(--mute);font-size:15px}
+  .slot a.hl{font:600 17px/1.3 var(--body);letter-spacing:0;color:var(--paper);border-bottom:0;text-decoration:underline;text-decoration-color:var(--lak);text-underline-offset:3px;overflow-wrap:anywhere}
   .site .acts,.site .origin{display:none}
   .ix-head{margin:0;font:700 30px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;color:var(--lak);flex:1;padding-top:6px}
   .ix-head span{color:var(--mute)}
@@ -220,19 +234,19 @@ textarea{resize:vertical;min-height:44px}
   </div>
 </div>
 <footer class="foot">
-  <p>Tıkla: patlat · Basılı tut: şişir<span class="wide"> · Boyut: kendi dönemindeki beğeni · Yükseliş ve sönüş: model</span><span id="hintGone"></span></p>
+  <p>Tıkla: patlat · Basılı tut: şişir<span class="wide"> · Boyut: kaynak gönderinin erişimi · Yükseliş ve sönüş: model</span><span id="hintGone"></span></p>
   <p id="status" role="status"></p>
 </footer>
 
-<script type="application/json" id="seed">{"v":3,"L":[["biz-hic-karin-kasi-sevemeyecek-miyiz","BİZ HİÇ KARIN KASI SEVEMEYECEK MİYİZ",[["i","Bhb0lMshBW_",1523459472,"v",14]]],["hakemden-ozur-dilemiyorum-ama-kusura-bakmasin","HAKEMDEN ÖZÜR DİLEMİYORUM AMA KUSURA BAKMASIN",[["i","BheEwuLh7PM",1523535064,"v",11]]],["okula-gitmeden-olur-mu-sucuk","OKULA GİTMEDEN OLUR MU SUCUK",[["i","BheN9WUBe8N",1523539886,"v",48]]],["durum-cok-ciddi","DURUM ÇOK CİDDİ",[["i","BheY_BsB7jN",1523545667,"i",7]]],["istanbulda-kadin-kalmazdi","İSTANBULDA KADIN KALMAZDI",[["i","BhgIyR4Bg_T",1523604283,"i",10]]],["shakespeare-in-asli-seyh-pir-dir","SHAKESPEARE'İN ASLI ŞEYH PİR'DİR",[["i","BhgyyHVhAdy",1523626302,"i",17]]],["hagi-yuz-tane-vurdu-bisey-yok-biz-bir-kere-vurduk-auuv","HAGİ YÜZ TANE VURDU BİŞEY YOK BİZ BİR KERE VURDUK AUUV",[["i","Bhg0Ta1BPXG",1523627099,"v",15]]],["as-bayraklari-as-as","AS BAYRAKLARI AS AS",[["i","BhiuyB6hh0I",1523691313,"i",14]]],["biz-bitti-demeden-bitmez","BİZ BİTTİ DEMEDEN BİTMEZ",[["i","BhjBMD2B-To",1523700963,"v",15]]],["bakin-goruyorsunuz-elleri-cebinde","BAKIN GÖRÜYORSUNUZ ELLERİ CEBİNDE",[["i","BhljKWBBbHW",1523785884,"v",16]]],["otasasaltik-essnik-vorsun","OTASASALTIK ESSNİK VÖRSUN",[["i","BhljhXgBzww",1523786072,"v",13]]],["laylaylom-galiba-sana-gore-sevmeler","LAYLAYLOM GALİBA SANA GÖRE SEVMELER",[["i","BhoZFjwh9G5",1523881265,"v",19]]],["lanet-olsun-bu-hayat","LANET OLSUN BU HAYAT",[["i","Bhon6LpB4AH",1523889036,"v",33]]],["ali-nice","ALİ NİCE",[["i","BhosfRZB8h0",1523891437,"i",22]]],["kirdin-beni-god-damn-it-kirdin","KIRDIN BENİ GOD DAMN IT KIRDIN",[["i","BhpNzveh9or",1523908906,"v",78]]],["musluman-uyuma","MÜSLÜMAN UYUMA",[["i","BhqX6TOhZc5",1523947757,"v",24]]],["bilemiyorum-altan-bilemiyorum","BİLEMİYORUM ALTAN BİLEMİYORUM",[["i","BhqmZQshzTU",1523955351,"v",23]]],["kac-yasindasin-sen","KAÇ YAŞINDASIN SEN",[["i","BhquYgmBsrj",1523959539,"v",89],["i","B1babMbj92I",1566395432,"v",37]]],["inaf-men-inaf-inaf-inaf","İNAF MEN İNAF İNAF İNAF",[["i","BhrHOY1hUnT",1523972564,"v",34]]],["bogazici-mezunuyum-benden-yaprak-sarma-istiyor","BOĞAZİÇİ MEZUNUYUM BENDEN YAPRAK SARMA İSTİYOR",[["i","BhrP45OBUhm",1523977106,"i",21]]],["lanet-olsun-bu-tiger-woodsa","LANET OLSUN BU TİGER WOODSA",[["i","BhtFLwOhDqM",1524038602,"v",27]]],["arifin-manchestera-attigi-golu-ariyodum-nereye-geldim","ARİFİN MANCHESTERA ATTIĞI GOLÜ ARIYODUM NEREYE GELDİM",[["i","BhtgDDJhWYF",1524052687,"i",21]]],["binicem-ustune-vurucam-kirbaci","BİNİCEM ÜSTÜNE VURUCAM KIRBACI",[["i","BhttBbTByLp",1524059489,"v",19]]],["ray-malifalitiko","RAY MALİFALİTİKO",[["i","BhwFmr5BRcf",1524139486,"v",21]]],["kurban-kesmeyelim-de-birbirimizi-mi-keselim","KURBAN KESMEYELİM DE BİRBİRİMİZİ Mİ KESELİM",[["f","pfbid02npDE2y8xf7FRvpusPRzE4tNA4f9CMiXLQqbSrN5vj3ofeuikppJDBVyarkxZX9fdl",1524140280,"i",1]]],["aaa-benmisim","AAA BENMİŞİM",[["i","BhwNt9shI8d",1524143740,"i",28]]],["vur-dumana-gel-imana","VUR DUMANA GEL İMANA",[["i","BhydKc9hL9Y",1524218947,"i",27]]],["sarki-yapcam-derken-jazz-yapmis","ŞARKI YAPCAM DERKEN JAZZ YAPMIŞ",[["i","Bhy8QTJh34K",1524235247,"i",9]]],["twitter-yani-facebook-yani","TWİTTER YANİ FACEBOOK YANİ",[["i","Bh1LF13BR6u",1524310135,"v",25]]],["allahuekber-woohoo","ALLAHUEKBER WOOHOO",[["i","Bh1qufohVAA",1524326721,"v",23]]],["supermen-degilim-roketleri-havada-yakalayamam","SÜPERMEN DEĞİLİM ROKETLERİ HAVADA YAKALAYAMAM",[["i","Bh3re0EhJOR",1524394226,"i",19]]],["nereye-sicacaklar","NEREYE SIÇACAKLAR",[["i","Bh3sS_ChhXC",1524394653,"v",26]]],["iste-bunlar-hep-seks","İŞTE BUNLAR HEP SEKS",[["i","Bh4UsVXh33t",1524415832,"i",37]]],["cocuk-olmus-mu","ÇOCUK OLMUŞ MU",[["i","Bh6YUI-hiCp",1524484840,"v",35]]],["artiz-ne-arar-la-bazarda","ARTİZ NE ARAR LA BAZARDA",[["i","Bh6m6hIhDpT",1524492494,"v",28]]],["saatleri-biz-sabitledik","SAATLERİ BİZ SABİTLEDİK",[["i","Bh6ypCihxpx",1524498643,"i",13]]],["bir-tek-dilegim-var","BİR TEK DİLEĞİM VAR",[["i","Bh66vMDB2HY",1524502887,"v",21]]],["la-ibo","LA İBO",[["i","Bh8jfAmhKbE",1524557805,"v",33]]],["zeki-muren-de-bizi-gorecek-mi","ZEKİ MÜREN DE BİZİ GÖRECEK Mİ",[["i","Bh8_AIkhDRs",1524572232,"v",40]]],["cipetpet","ÇİPETPET",[["i","Bh9BVIuBhyk",1524573453,"v",29]]],["napcan","NAPCAN",[["i","Bh9JlAsBef1",1524577777,"i",15]]],["ekmek-icin-ekmeleddin","EKMEK İÇİN EKMELEDDİN",[["i","Bh_jMOhh0ds",1524658315,"i",18]]],["kirk-yapar","KIRK YAPAR",[["i","Bh_qQOUhK4m",1524662017,"v",37]]],["okuyom-ben-ya","OKUYOM BEN YA",[["i","Bh_2lgzhWnd",1524668483,"v",19]]],["fiskiyeyi-kim-kirdi","FIŞKIYEYİ KİM KIRDI",[["i","BiAQyLThh-0",1524682218,"i",23]]],["enistecimle-delirmeler","ENİŞTECİMLE DELİRMELER",[["i","BiBv10TBZsO",1524732056,"i",17]]],["don-bir-bak-istedim","DÖN BİR BAK İSTEDİM",[["i","BiEutXuBYMx",1524832125,"i",24],["i","B00m-95jA6v",1565093394,"i",26]]],["oglum-bak-git","OĞLUM BAK GİT",[["i","BiEu8k8BCwY",1524832250,"v",16]]],["o-zaman-dans","O ZAMAN DANS",[["i","BiE8gtCBxvT",1524839362,"i",23],["i","B1ETVcHjTbS",1565619963,"i",20]]],["bak-ne-oldu-simdi","BAK NE OLDU ŞİMDİ",[["i","BiHLELQBx5q",1524914101,"v",29]]],["cok-cahilsin-keske-olsen","ÇOK CAHİLSİN KEŞKE ÖLSEN",[["f","pfbid02Jq8YnvGTE5pbQZERJHC5LSBVnj521SWXCck39ybySMy6ihkJftZYjupqQ4KjtSuvl",1524920880,"i",2]]],["beyin-bedava","BEYİN BEDAVA",[["i","BiKEfe8h2ag",1525011318,"v",33],["i","B_se0aIDfMA",1588442997,"v",28]]],["tulaaaaay","TÜLAAAAAY",[["i","BiKZOOqhCbI",1525022187,"v",20]]],["youtuber-midir-nedir","YOUTUBER MIDIR NEDİR",[["i","BiMapdLhL-U",1525090043,"v",39]]],["memintolar-da-tombiktoymus","MEMİNTOLAR DA TOMBİKTOYMUŞ",[["i","BiPVBK-BCor",1525187755,"i",27]]],["yakariz-bu-gezegeni-yakariz","YAKARIZ BU GEZEGENİ YAKARIZ",[["i","BiRRNP6B7x1",1525252865,"v",16]]],["benim-adim-cafer","BENİM ADIM CAFER",[["i","BiRk4NThB75",1525263179,"v",49]]],["van-tu-tri-forro","VAN TU TRİ FORRO",[["i","BiTi2tThErZ",1525329227,"v",21]]],["aceydim-kollerimi-getme-deyeydim","ACEYDİM KOLLERİMİ GETME DEYEYDİM",[["i","BiT5vu_hn5C",1525341228,"v",19]]],["kan-benim-damar-benim","KAN BENİM DAMAR BENİM",[["i","BiW3ig1BGYd",1525440735,"v",38]]],["bu-da-mi-gol-degil","BU DA MI GOL DEĞİL",[["i","BiXJQdGhfhZ",1525450024,"v",25]]],["bunlar-zam-degil-guncelleme","BUNLAR ZAM DEĞİL GÜNCELLEME",[["i","BiZGhGkh1LD",1525515696,"i",17]]],["ceddin-deden-selfien-baban","CEDDİN DEDEN SELFİEN BABAN",[["f","pfbid0Mv1yrsnMVGg6MFEvrgNToN5qsJtYbDpgsuCXJaEusjVSm5UwfNBBjzVcPDd4ma2Gl",1525528800,"i",2]]],["barbara-herhalde","BARBARA HERHALDE",[["i","BiZh2gcBkrj",1525530028,"v",29]]],["sen-askerde-cok-dayak-yersin","SEN ASKERDE ÇOK DAYAK YERSİN",[["i","BibtBG2BVa_",1525602990,"v",45]]],["kalk-kiz-sogan-dogra","KALK KIZ SOĞAN DOĞRA",[["i","BicMRlthlbk",1525619378,"v",29]]],["iki-sifir-diyorum","İKİ SIFIR DİYORUM",[["i","BieO1XaBscW",1525687829,"v",69]]],["bellek-read-olamadi","BELLEK READ OLAMADI",[["i","BiefYaeBnxx",1525696505,"i",23]]],["herkesin-bir-popisi-var","HERKESİN BİR POPİSİ VAR",[["i","Bigxs1bB5u5",1525773218,"v",26]]],["vucudum-atti","VÜCUDUM ATTI",[["i","BihHmUehcaR",1525784699,"v",31]]],["anlayamazsiniz","ANLAYAMAZSINIZ",[["i","Bij0k92ByRa",1525875390,"v",32],["i","B1npleDjaDj",1566806034,"v",22]]],["yapisal-olarak-parcalaniyorum","YAPISAL OLARAK PARÇALANIYORUM",[["i","Bij8vruhokN",1525879672,"i",22]]],["what-can-i-do-sometimes","WHAT CAN I DO SOMETIMES",[["i","Bil7dWYhhO6",1525946106,"v",45]]],["sabri-bey-napiyorsunuz","SABRİ BEY NAPIYORSUNUZ",[["i","BimVa3OhTfs",1525959717,"v",39]]],["iyi-foxluyorsunuz","İYİ FOXLUYORSUNUZ",[["i","Bios_pYh9UK",1526039186,"v",1210]]],["dedeye-sahip-cikalim","DEDEYE SAHİP ÇIKALIM",[["i","BiotV5ahuiU",1526039368,"v",1040]]],["bana-yirmih-atma","BANA YIRMIH ATMA",[["i","Biq7iJeBXJ9",1526113918,"v",1157]]],["laiklik-elden-gidiyeah","LAİKLİK ELDEN GİDİYEAH",[["i","Birr6eUB_tC",1526139283,"v",1092]]],["azindan-mi-opmus","AZINDAN MI ÖPMÜŞ",[["i","BituLwlh9yO",1526207582,"i",1821]]],["kedi-canini-senin","KEDİ CANINI SENİN",[["i","BiwNg4Xh0n8",1526291117,"v",844]]],["darari-darari","DARARİ DARARİ",[["i","Biww9ezBH8i",1526309701,"v",1294]]],["saksi-degilim-ben","SAKSI DEĞİLİM BEN",[["i","Biy6OoXhoQ0",1526381669,"v",575]]],["idare-edemem-anne","İDARE EDEMEM ANNE",[["i","BizOqW6hwq3",1526392382,"v",2182]]],["anam-costu-lan-bunlar","ANAM COŞTU LAN BUNLAR",[["i","Bi1iNWohw51",1526469739,"v",1378],["i","B2EoiBID3lV",1567778560,"v",24]]],["ne-dedin-sen","NE DEDİN SEN",[["i","Bi4JZlABBc_",1526557395,"v",1152]]],["icerde-misin","İÇERDE MİSİN",[["f","pfbid0z1aMfFh4B6pLWPhw5xjomQPLJEeBBmFfVUmRXxegiTJ5NPuDueo9QQMoJGHz2oa1l",1526558400,"i",3]]],["serkan-is-my-girl","SERKAN IS MY GIRL",[["i","Bi6vSdWBNC9",1526644369,"v",122]]],["tut-sunun-ucunu-doseyelim-abi","TUT ŞUNUN UCUNU DÖŞEYELİM ABİ",[["i","Bi9gpEmhdcl",1526737353,"v",609]]],["ucgen-biciminde-birbirimize-takicaz","ÜÇGEN BİÇİMİNDE BİRBİRİMİZE TAKICAZ",[["i","BjABI_5BY6E",1526821500,"v",1697]]],["ve-sunumsuz-yakalanmam","VE SUNUMSUZ YAKALANMAM",[["i","BjCyKx5B81X",1526914314,"i",1459]]],["tukur-ulan-babanin-suratina","TÜKÜR ULAN BABANIN SURATINA",[["i","BjFbQgzhGsc",1527002966,"v",1052]]],["opusurken-dislerimiz-fircalandi","ÖPÜŞÜRKEN DİŞLERİMİZ FIRÇALANDI",[["i","BjH1ZHlhLuv",1527083776,"i",1000]]],["cunku-esegin-zikinden-dolayi","ÇÜNKÜ EŞEĞİN ZİKİNDEN DOLAYI",[["i","BjJ8RkgB_yK",1527154493,"i",998]]],["guzel-ama-ingilicce","GÜZEL AMA İNGİLİÇÇE",[["i","BjKZS3xh-00",1527169708,"v",1068],["i","B_vCCL3jTGb",1588528569,"v",41]]],["kim-gotumu-elledi-benim","KİM GÖTÜMÜ ELLEDİ BENİM",[["i","BjKj3FJById",1527175248,"v",915]]],["filiz-seviselimmi","FİLİZ SEVİŞELİMMİ",[["i","BjMeH4ehuX5",1527239349,"i",1285]]],["haberim-yokmus-gibi-cek","HABERİM YOKMUŞ GİBİ ÇEK",[["i","BjNSnprBUkp",1527266872,"v",1288]]],["simdi-amerika-dusunsun","ŞİMDİ AMERİKA DÜŞÜNSÜN",[["i","BjO728FhLHh",1527322047,"i",980]]],["beyle","BEYLE",[["i","BjPwUZeBhAc",1527349552,"i",1026],["i","B2WqnEKj8BH",1568383629,"i",39]]],["ac-kapa-ac-kapa","AÇ KAPA AÇ KAPA",[["i","BjUTmWKhbpo",1527502267,"v",1373]]],["arkadaslar-bu-bir-virus-olabilir-mi","ARKADAŞLAR BU BİR VİRÜS OLABİLİR Mİ",[["i","BjXOrUHBbGw",1527600349,"i",1413]]],["beni-beni-bihterini","BENİ BENİ BİHTERİNİ",[["i","BjZrecfhMy6",1527682557,"v",1397],["i","B08VzXPDhBv",1565352821,"v",29]]],["ay-ben-olamam","AY BEN OLAMAM",[["i","Bjb4_bnhgRl",1527756752,"i",1123]]],["ev-le-ne-cem","EV LE NE CEM",[["i","BjcY-9ghLrF",1527773525,"v",45]]],["vermicem-vermicem","VERMİCEM VERMİCEM",[["i","BjfELBZBObx",1527863277,"v",1029]]],["yok-artik-lebron-james","YOK ARTIK LEBRON JAMES",[["i","Bjhj7IAhcOs",1527947033,"v",799]]],["hayvan-gibi-calistim","HAYVAN GİBİ ÇALIŞTIM",[["i","BjjvdXMBB7q",1528020190,"v",1043]]],["fak-dedi","FAK DEDİ",[["i","Bjmhs8CBhIB",1528113640,"v",1315]]],["onu-benimlen-gari-bilir","ONU BENİMLEN GARI BİLİR",[["i","Bjo6OTuByPY",1528193606,"v",970]]],["sevgilim-galiba-ayak-feministi","SEVGİLİM GALİBA AYAK FEMİNİSTİ",[["i","Bjrwt1VhG0Y",1528289284,"i",1249]]],["bi-cisim-yaklasiyor","Bİ CİSİM YAKLAŞIYOR",[["i","Bjrw-mgBb1K",1528289422,"v",1272]]],["aslala-bislas-bebegim","ASLALA BİSLAS BEBEĞİM",[["i","Bjw8x_Sh-Hl",1528463382,"i",741]]],["ben-zenciyim-oglum","BEN ZENCİYİM OĞLUM",[["i","Bjzlm--BVQH",1528551896,"i",1411]]],["what-kind-of-holding-abi","WHAT KIND OF HOLDING ABİ",[["i","Bj2XuFRBk-C",1528645278,"v",59]]],["kenan-komutanim","KENAN KOMUTANIM",[["i","Bj4utCmhoVQ",1528724437,"v",96]]],["ne-zaferinden-bahsediyorsun","NE ZAFERİNDEN BAHSEDİYORSUN",[["i","Bj45xEWhgoe",1528730237,"v",36]]],["dedim-dedi","DEDİM DEDİ",[["i","Bj7VuiohDxL",1528812005,"v",58]]],["civik-mudurum-afedersin","CIVIK MÜDÜRÜM AFEDERSİN",[["i","Bj95ok5ggvR",1528897940,"v",40]]],["dunya-duzdur-adaleti-yoktur","DÜNYA DÜZDÜR ADALETİ YOKTUR",[["i","BkAs5g1BDU8",1528991926,"v",77]]],["kac-para-ulen-flut","KAÇ PARA ULEN FLÜT",[["i","BkCxKBGBgwT",1529061267,"v",38]]],["her-seye-ragmen-guluyorum","HER ŞEYE RAĞMEN GÜLÜYORUM",[["i","BkCx4rUBcWj",1529061649,"i",31]]],["anani-al-da-git","ANANI AL DA GİT",[["i","BkIRZegh-of",1529245943,"v",86]]],["iktidarin-feristahi-sasacak","İKTİDARIN FERİŞTAHI ŞAŞACAK",[["i","BkKtzu4hdI1",1529327947,"v",45]]],["yine-mi-bamya","YİNE Mİ BAMYA",[["i","BkNM0Aoh70f",1529411311,"v",39]]],["alekta-movik-movik","ALEKTA MOVİK MOVİK",[["i","BkNbgY-BgDC",1529419015,"i",34]]],["al-kirdin-kirdin","AL KIRDIN KIRDIN",[["i","BkP8TdfBhQF",1529503319,"v",36],["i","B2OrLnVjiDy",1568115493,"v",37]]],["bak-ne-dedi-ben-demedim","BAK NE DEDİ BEN DEMEDİM",[["i","BkSSpXGhbrN",1529582142,"v",56]]],["kana-kirmizi-rengini-veren-madde","KANA KIRMIZI RENGİNİ VEREN MADDE",[["i","BkU0tHShRu6",1529667107,"v",54]]],["alayinizi-selamliyorum","ALAYINIZI SELAMLIYORUM",[["i","BkVByY2BNUx",1529673966,"v",64]]],["nasa-da-kimmis","NASA DA KİMMİŞ",[["i","BkX4aO5BRr1",1529769713,"i",41]]],["belki-surada-kucuk-mutlu-bir-agac-vardir","BELKİ ŞURADA KÜÇÜK MUTLU BİR AĞAÇ VARDIR",[["i","BkctYuXBNZa",1529931706,"i",39]]],["yendik-mi-lan","YENDİK Mİ LAN",[["i","Bkc38D3hYPO",1529937238,"i",39]]],["bu-iste-bir-terslik-var","BU İŞTE BİR TERSLİK VAR",[["i","BkfHLaKBmUt",1530012337,"i",23]]],["piston-asagi-indi","PİSTON AŞAĞI İNDİ",[["i","Bkh3SfRB2gb",1530104670,"v",67]]],["beyler-bakin-bunun-adi-top","BEYLER BAKIN BUNUN ADI TOP",[["i","BkiDG_qhNve",1530110867,"i",44]]],["anadin-mi","ANADIN MI",[["i","BkkLSQ5Blzu",1530182262,"v",59]]],["dingiltere","DİNGİLTERE",[["i","Bkm5AyCBkJn",1530273345,"i",43]]],["skib-birakti","SKİB BIRAKTI",[["i","Bkpj01IhaJr",1530362901,"i",44]]],["benim-adim-name","BENİM ADIM NAME",[["i","BkuN7eoBSQS",1530519193,"v",87]]],["op-op-op-op","ÖP ÖP ÖP ÖP",[["i","BkupPLNh4Fh",1530533510,"i",20]]],["fizigim-bozulur-diye-cocuk-istemiyorum","FİZİĞİM BOZULUR DİYE ÇOCUK İSTEMİYORUM",[["i","Bkw47EJhdXh",1530608843,"i",49]]],["bizim-ablalar-da-burada","BİZİM ABLALAR DA BURADA",[["i","Bkw8T4GBEuT",1530610619,"v",56]]],["yarani-bulduk-yaran-burda","YARANI BULDUK YARAN BURDA",[["i","BkztbwlBgNc",1530703482,"v",135]]],["sen-bana-pic-demisin","SEN BANA PİC DEMİŞİN",[["i","Bk2aIulBSb_",1530794028,"i",170]]],["bir-sayinin-sifirla-carpimi-bir-eder","BİR SAYININ SIFIRLA ÇARPIMI BİR EDER",[["i","Bk2nd1KBOA8",1530801017,"v",82]]],["aganigi-naganigi","AGANİGİ NAGANİGİ",[["i","Bk25xM9B2m4",1530810613,"v",89]]],["hic-bizimkini-yediniz-mi","HİÇ BİZİMKİNİ YEDİNİZ Mİ",[["i","Bk5EuuVhHzb",1530883469,"i",31]]],["gulucuge-odaklan","GÜLÜCÜĞE ODAKLAN",[["i","Bk5I5uvBCdu",1530885656,"i",47]]],["kek-canlari-istedi","KEK CANLARI İSTEDİ",[["i","Bk7N7_ZhGHn",1530955405,"i",77]]],["sescilerimiz-birazcik-sicti","SESÇİLERİMİZ BİRAZCIK SIÇTI",[["i","BlFs9O0hW_y",1531307212,"v",84]]],["cakar-cakmaz-cakan-cakmak","ÇAKAR ÇAKMAZ ÇAKAN ÇAKMAK",[["i","BlIgUS8h33T",1531401249,"v",72]]],["neden-boyle-dusuncelisin-guzel-kiz","NEDEN BÖYLE DÜŞÜNCELİSİN GÜZEL KIZ",[["i","BlK5CCWBXuV",1531481315,"i",92]]],["ne-vereyim-abime","NE VEREYİM ABİME",[["i","BlLA39zhGba",1531485427,"v",76]]],["ne-diyem-mahmut-mu-diyem","NE DİYEM MAHMUT MU DİYEM",[["i","BlNqtB5h5R9",1531574466,"v",74]]],["sana-puanim-dokuz-kanka","SANA PUANIM DOKUZ KANKA",[["i","BlQVBDDB-Ca",1531663759,"v",39]]],["2-5-milyar-maas-benim-mazotuma-yetmez","2.5 MİLYAR MAAŞ BENİM MAZOTUMA YETMEZ",[["i","BlS1I2wB1TE",1531747709,"v",58]]],["magdurum-da-magdurum","MAĞDURUM DA MAĞDURUM",[["i","BlS1R9KBwlM",1531747784,"v",34]]],["tisikkirlir-sipirmin","TİŞİKKİRLİR SİPİRMİN",[["i","BlVQiKdhw2L",1531829181,"i",64]]],["hadi-ikileyin","HADİ İKİLEYİN",[["i","BlYGI2Zh8bd",1531924394,"v",60]]],["hayvan-gibi-siyapiyosunuz-yav","HAYVAN GİBİ ŞIYAPIYOSUNUZ YAV",[["i","BlahIcnhmMH",1532005656,"v",55],["i","B1TeUBTD9_B",1566129035,"v",21]]],["adnan-skisenses","ADNAN SKİŞENSES",[["i","BldVjAHhuQE",1532100245,"v",59]]],["al-beni-lan","AL BENİ LAN",[["i","Blfn65Chhy8",1532176987,"v",56]]],["ben-bilemenko","BEN BİLEMENKO",[["i","BllNfPkh8aS",1532364455,"i",39]]],["ne-koydun-lan-kafana","NE KOYDUN LAN KAFANA",[["i","BlnYsLYhRjW",1532437437,"v",42]]],["ama-iyi-yedik","AMA İYİ YEDİK",[["i","B0V2oiijFux",1564061411,"i",43]]],["dusunemedi","DÜŞÜNEMEDİ",[["i","B0fsu74jHN_",1564391765,"i",24]]],["herkesin-hayatina-kimse-karisamaz","HERKESİN HAYATINA KİMSE KARIŞAMAZ",[["i","B0qA1k7Dqwt",1564737849,"v",34]]],["cukubik","ÇÜKÜBİK",[["i","B0vWRPMjMTL",1564916858,"i",17]]],["alemin-hizli-delikanlisi","ALEMİN HIZLI DELİKANLISI",[["i","B1geGXNj1PL",1566565131,"v",24]]],["bak-surdan-siktir-git","BAK ŞURDAN SİKTİR GİT",[["i","B1--cj6j0Vk",1567588723,"i",36]]],["savunmadim","SAVUNMADIM",[["i","B_QCwogjiOH",1587488762,"v",44]]],["bana-var-dendi","BANA VAR DENDİ",[["i","B_Sl1lTjl8T",1587574262,"v",36]]],["gunes-gidiyor","GÜNEŞ GİDİYOR",[["i","B_Va5WcD6w8",1587669189,"v",34]]],["o-senin-yengen","O SENİN YENGEN",[["i","B_adfuPDjC_",1587838324,"v",52]]],["alirim-dedim-mi-alirim","ALIRIM DEDİM Mİ ALIRIM",[["i","B_dCIiIjTaz",1587924642,"v",40]]],["bi-kafasi-var-ooo","Bİ KAFASI VAR OOO",[["i","B_fn_K1DBwr",1588011597,"v",44]]],["senin-kocanin-evi-yok","SENİN KOCANIN EVİ YOK",[["i","B_iLNOhjqUQ",1588097171,"v",28]]],["sabaha-kadar-burdayiz-bugun","SABAHA KADAR BURDAYIZ BUGÜN",[["i","B_iMZKbjwFG",1588097793,"v",30]]],["bana-hicbir-sey-olmaz","BANA HİÇBİR ŞEY OLMAZ",[["i","B_kMYGbjFgx",1588164893,"v",22]]],["bebeyim-sen-her-seyi-boyle-soracak-misin","BEBEYİM SEN HER ŞEYİ BÖYLE SORACAK MISIN?",[["i","B_k3JvxjHKC",1588187320,"i",38]]],["mokali-mokali","MOKALİ MOKALİ",[["i","B_nUjm3jPUP",1588269845,"v",32]]],["evde-canim-sikiliyo","EVDE CANIM SIKILIYO",[["i","B_pW-1djOdd",1588338225,"v",25]]],["aha-dayiya-sor","AHA DAYIYA SOR",[["i","B_p3mUljCOP",1588355326,"v",32]]],["kader-olarak","KADER OLARAK",[["i","B_sBed2jmT1",1588427613,"v",31]]],["olamaz-olamaz","OLAMAZ OLAMAZ",[["i","B_xnr-XD0-0",1588615419,"v",38]]],["basaramadik-abi","BAŞARAMADIK ABİ",[["i","B_2vgHPj5rB",1588787288,"v",28]]],["acilin-da-allah-gorsun-su-halimi","AÇILIN DA ALLAH GÖRSÜN ŞU HALİMİ",[["i","B_5XcJojttS",1588875336,"i",47]]],["kafayi-yemiske","KAFAYI YEMİŞKE",[["i","B_5XynMjiGA",1588875520,"i",22]]],["boru-mu-bu","BORU MU BU",[["i","B_78D3kjeNx",1588961645,"v",31]]],["boyle-bir-sey-olabilir-mi-ya","BÖYLE BİR ŞEY OLABİLİR Mİ YA",[["i","B_-jkVkDfmJ",1589049467,"i",30]]],["doktor-bu-ne","DOKTOR BU NE",[["i","CADmR6djyUT",1589218661,"v",40]]]],"C":[]}</script>
+<script type="application/json" id="seed">{"v":1,"L":[["cok-demokratik-bir-aile","ÇOK DEMOKRATİK BİR AİLE",[["x","2124457260013265006",1795345055,"peteerr0",87700,2.138,"çok demokratik bir aile","Onedio"]],""],["uyanis-basladi","UYANIŞ BAŞLADI",[["x","2124780654906814477",1795422159,"magnoliashelby",78100,2.053,"Uyanış başladı","Onedio","",1]],""],["aranan-aslan-bizim-evde-bulundu","ARANAN ASLAN BİZİM EVDE BULUNDU",[["x","2124787843889320012",1795423873,"andsixtynine",32200,1.506,"teyzem, wp durumuna eniştemin fotosunu atıp aranan aslan bizim evde bulundu yazmış","Onedio"]],""],["gulumse-erkekler-pozitif-kizlari-sever","GÜLÜMSE ERKEKLER POZİTİF KIZLARI SEVER",[["x","2125841976851361951",1795675198,"miraysyslan",10700,1.024,"gülümse erkekler pozitif kızları sever","Onedio"]],""],["babam-sticker-atmayi-ogrendi","BABAM STICKER ATMAYI ÖĞRENDİ",[["x","2126023387743183023",1795718449,"benboyleyiml",8200,0.933,"babam sticker atmayı öğrendi","Onedio"]],""],["hastanenin-2-kati","HASTANENİN -2. KATI",[["x","2126225706392883364",1795766686,"farmer2king",48800,1.742,"hastanenin -2. katı","Onedio"]],""],["kasaya-urun-iptali-icin-gelen-yetkili-agabey","KASAYA ÜRÜN İPTALİ İÇİN GELEN YETKİLİ AĞABEY",[["x","2126246935312863287",1795771747,"yourfavvampboy",34200,1.538,"markette kasaya ürün iptali icin gelen yetkili agabey","Onedio"]],""],["bozuk-para-kullanmayi-ozledik-kardesim","BOZUK PARA KULLANMAYI ÖZLEDİK KARDEŞİM",[["x","2126628832547570058",1795862799,"barisment",25000,1.378,"bozuk para kullanmayı özledik kardeşim avrupalı sörler gibi bozuk paralarla hesap ödemek istiyoruz","Onedio"]],""],["bi-anda-tanisip-alti-ay-icinde-evlenmeli-bi-olay-yasamak-ist","Bİ ANDA TANIŞIP ALTI AY İÇİNDE EVLENMELİ Bİ OLAY YAŞAMAK İSTİYORUM",[["x","2126677283410776177",1795874350,"depresyon00",9900,0.996,"Bi anda tanışıp altı ay içinde evlenmeli bi olay yaşamak istiyorum ben ya","Onedio"]],""],["uvey-anne-aksamki-baloya-ben-de-gelebilir-miyim","ÜVEY ANNE AKŞAMKİ BALOYA BEN DE GELEBİLİR MİYİM",[["x","2126678091405660328",1795874543,"kedisiolankadin",9700,0.989,"Üvey anne akşamki baloya bende gelebilir miyim","Onedio"]],""],["benim-aldigim-visneli-brownie-den-bundan-cikmadi","BENİM ALDIĞIM VİŞNELİ BROWNIE’DEN BUNDAN ÇIKMADI",[["x","2126688782019621165",1795877092,"enayiyiim",29700,1.464,"benim aldigim visneli brownieden bundan cikmadi nereye sikayet edebilirim","Onedio","",1]],""],["bazen-dunya-haklidir","BAZEN DÜNYA HAKLIDIR",[["x","2126711280991928799",1795882456,"pasliplaton",3500,0.693,"bütün dünyayı karşısına almayı aşkın büyüklüğüne yormak. bazen dünya haklıdır.","Onedio"]],""],["basit-bir-hayatin-ailece-aksam-cayi-icilen-anlari","BASİT BİR HAYATIN AİLECE AKŞAM ÇAYI İÇİLEN ANLARI",[["x","2126712656933622001",1795882784,"sutmafyasi",31700,1.498,"basit bir hayatın ailece akşam çayı içilen anları","Onedio"]],""],["romantik-zannedilen-rezalet-seyler-nedir","ROMANTİK ZANNEDİLEN REZALET ŞEYLER NEDİR",[["x","2127407303121072215",1796048401,"ffigmentt",25600,1.39,"organizasyonlu evlilik teklifi","Onedio"]],""],["spotify-wrapped-geldi-diye-bagiriyo","SPOTIFY WRAPPED GELDİ DİYE BAĞIRIYO",[["x","2128111372764381213",1796216264,"kutidinamik",9500,0.982,"sokakta biri spotify wrapped geldi diye bağırıyo","Onedio"]],""],["spotify-ikizim-de-beni-gordu-mu","SPOTIFY İKİZİM DE BENİ GÖRDÜ MÜ",[["x","2128173136420168017",1796230989,"blatzoc",79900,2.07,"spotify ikizim de beni gördü mü yoksa uygulama ona başkasını mı gösterdi ???","Onedio"]],""],["baskalarinin-ozel-hayatinda-bizim-burun","BAŞKALARININ ÖZEL HAYATINDA BİZİM BURUN",[["x","2128204662285181362",1796238506,"yogurtpatates",30500,1.477,"baskalarinin ozel hayatinda bizim burun","Onedio"]],""],["claude-hayatimi-yoluna-sok-hata-yapma","CLAUDE HAYATIMI YOLUNA SOK HATA YAPMA",[["x","2128218257555378246",1796241747,"mockdataa",223,0.4,"claude hayatımı yoluna sok hata yapma","Onedio"]],""],["konusabilseler-hayatimi-yonetirlerdi","KONUŞABİLSELER HAYATIMI YÖNETİRLERDİ",[["x","2128493238105657819",1796307308,"kirginliklarm",6400,0.855,"kedilere karşı hiçbir iradem yok. konuşabilseler hayatımı yönetirlerdi.","Onedio"]],""],["isvicre-cok-pahali-arkadaslar","İSVİÇRE ÇOK PAHALI ARKADAŞLAR",[["x","2128541678407434518",1796318857,"agezgin",12000,1.066,"İsviçre çok pahalı arkadaşlar. Neredeyse her şey Türkiye ile aynı fiyata gelmiş.","Onedio"]],""],["sakin-hata-yapma","SAKIN HATA YAPMA",[["x","2128744661418422635",1796367252,"loveenayisi",2500,0.616,"claude çocuğu bana aşık et sakın hata yapma","Onedio"]],""],["kar-yagiyo-kosun","KAR YAĞIYO KOŞUN",[["x","2129543246921543953",1796557649,"goethe39",12100,1.069,"sokaktaki çocuk kar yağıyo koşun diye bağırınca hemen cama koştum yaş 22","Onedio"]],""],["anlatacak-ne-kadar-cok-seyiniz-oldugunu-fark-ediyorsunuz","ANLATACAK NE KADAR ÇOK ŞEYİNİZ OLDUĞUNU FARK EDİYORSUNUZ",[["x","2129928936650056060",1796649605,"yakinlasamadik",18200,1.233,"birinin sizi gerçekten dinlediğini anlayınca, anlatacak ne kadar çok şeyiniz olduğunu fark ediyorsunuz","Onedio"]],""],["gunun-kombinini-iii-selim-den-esinlendik","GÜNÜN KOMBİNİNİ III. SELİM’DEN ESİNLENDİK",[["x","2129997482780422249",1796665947,"birelimizdeumut",36200,1.569,"günün kombinini lll. selim'den esinlendik","Onedio"]],""],["disarda-sovyet-sogugu-var","DIŞARDA SOVYET SOĞUĞU VAR",[["x","2130229154415038515",1796721182,"erzincansovieti",42000,1.652,"dışarda sovyet soğuğu var otobüse binerken şoför привет товарищ dedi","Onedio"]],""],["seni-ham-diye-yerim-durumcan","SENİ HAM DİYE YERİM DÜRÜMCAN",[["x","2130315321609158848",1796741726,"zeljkoviccc",39,0.4,"isme bak dürümcan. seni ham diye yerim dürümcan","Onedio","",1]],""],["montun-altina-4-kat-giyinip-ustune-canta-takmak","MONTUN ALTINA 4 KAT GİYİNİP ÜSTÜNE ÇANTA TAKMAK",[["x","2130347659646882282",1796749436,"ucubeyildiz",27200,1.419,"montun altina 4 kat giyinip ustune canta takmak tam olarak boyle hissettiriyor","Onedio"]],""],["yanimda-biri-her-oksurdugunde-benim-surat","YANIMDA BİRİ HER ÖKSÜRDÜĞÜNDE BENİM SURAT",[["x","2130359294579417241",1796752210,"ruhadeg",59500,1.867,"yanımda biri her öksürdüğünde benim surat","Onedio"]],""],["10-dakikada-bi-persembe-oluyo","10 DAKİKADA Bİ PERŞEMBE OLUYO",[["x","2130747799641964754",1796844837,"sutmafyasi",72100,1.997,"bu yili gercekten anlamiyorum 10 dakikada bi persembe oluyo","Onedio"]],""],["hayatta-kalabiliyor-diye-butun-bunlari-yasamasi-mi-gerekiyor","HAYATTA KALABİLİYOR DİYE BÜTÜN BUNLARI YAŞAMASI MI GEREKİYORDU",[["x","2130799621299691805",1796857192,"yahallederiiz",55500,1.822,"Bu kadar şeye rağmen hayatta kalabiliyor diye bütün bunları yaşaması mı gerekiyordu","Onedio","",1]],""],["aynen-ankara-da-yapilacak-etkinlik-yok","AYNEN ANKARA’DA YAPILACAK ETKİNLİK YOK",[["x","2130943563953217871",1796891511,"bibubabbo",15400,1.163,"aynen ankarada yapilacak etkinlik yok","Onedio","",1]],""],["yas-aldikca-gelen-tahin-sevgisi","YAŞ ALDIKÇA GELEN TAHİN SEVGİSİ",[["x","2130944998518526359",1796891853,"faidenweller",13700,1.116,"yaş aldıkça gelen TAHİN sevgisi","Onedio"]],""],["kurban-olurum-suralari-bi-aydinlat-hele","KURBAN OLURUM ŞURALARI Bİ AYDINLAT HELE",[["x","2131106830793183723",1796930437,"drspiderwoman19",38500,1.603,"koskoca profesör derste ışığı açması için öğrenciye KURBAN OLURUM ŞURALARI Bİ AYDINLAT HELE dedi ahddjhshsjdhs","Onedio"]],""],["ben-kola-getiririm","BEN KOLA GETİRİRİM",[["x","2131496549414810096",1797023353,"fevzifurkanx",390,0.4,"ben kola getiririm","Onedio"]],""],["plastik-tabak-catal-ve-2-5-litre-kolayi-alan-uyanik-kamiller","PLASTİK TABAK ÇATAL VE 2.5 LİTRE KOLAYI ALAN UYANIK KAMİLLER",[["x","2131503143133589887",1797024925,"raskolibov",828,0.418,"Plastik tabak çatal ve 2.5 litre kolayı alan uyanık kamiller yüzünden tüm yerli malı ihalesi bizim üstümüze kalıyordu. Anneme mecbur yaprak sarması ve börek yaptırıyordum","Onedio"]],""],["erteleme-hastaligina-yeni-bir-boyut","ERTELEME HASTALIĞINA YENİ BİR BOYUT",[["x","2131740061796606017",1797081411,"hepkirildi",20000,1.275,"erteleme hastaligina yeni bir boyut>> chatgptye soru sorup cikiyorum daha sonra gecmisten acar okurum diye","Onedio"]],""],["ozon-tabakasinin-delinmesinden-endiselenirdik","OZON TABAKASININ DELİNMESİNDEN ENDİŞELENİRDİK",[["x","2131797340923076826",1797095067,"tahaacayirr",82700,2.095,"Bizim zamanımızda dertler o kadar azdı ki ozon tabakasının delinmesinden endişelenirdik","Onedio"]],""],["sizin-icin-2026-nasil-gecti","SİZİN İÇİN 2026 NASIL GEÇTİ",[["x","2131826896409387357",1797102114,"tutuncuziver",192,0.4,"Sizin için 2026 nasıl geçti","Onedio"]],""],["ablana-gitmen-gerek-ama-abla-sensin","ABLANA GİTMEN GEREK AMA ABLA SENSİN",[["x","2132061677713535118",1797158090,"bengulemem",35400,1.557,"ablana gitmen gerek ama abla sensin","Onedio"]],""],["stajyer-bugun-yok","STAJYER BUGÜN YOK",[["x","2132400452625150129",1797238860,"penguingunter",14200,1.131,"stajyer bugün yok... minik kelebeğim şimdi olsaydı 10 kez öğlen ne yicez diye sorardı","Onedio"]],""],["naptin-kanka-naptin","NAPTIN KANKA NAPTIN",[["x","2132511702579372423",1797265384,"gunesyerindedir",5400,0.806,"naptin kanka naptin","Onedio"]],""],["ise-gittim-geldim-yemek-yedim-su-ictim","İŞE GİTTİM GELDİM YEMEK YEDİM SU İÇTİM",[["x","2132533167160713664",1797270502,"yasamakagrisi",68,0.4,"işe gittim geldim yemek yedim su içtim","Onedio"]],""],["kacingan-caylanma","KAÇINGAN ÇAYLANMA",[["x","2132560443797352489",1797277005,"1narodnik",5600,0.816,"kaçıngan çaylanma: çay içesim var ama acaba fazla mı kaçırdım","Onedio"]],""],["gec-de-olsa-kendisinden-ozur-diliyorum","GEÇ DE OLSA KENDİSİNDEN ÖZÜR DİLİYORUM",[["x","2132586844722258178",1797283299,"sonburjuva_",15300,1.16,"Çocukken babamın akşamları salonda tek başına oturmasına üzülür, yanına giderdim. Geç de olsa kendisinden özür diliyorum.","Onedio"]],""],["ben-olmasam-bu-evin-nesesi-olmaz-demi","BEN OLMASAM BU EVİN NEŞESİ OLMAZ DEMİ",[["x","2132723785920827803",1797315949,"dekstrinaz_k06",27500,1.425,"Mutfaktan kovulmadan 5 sn önce “ ben olmasam bu evin neşesi olmaz demi”derken","Onedio","",1]],""],["siyah-kaban-kirmizi-atki","SİYAH KABAN KIRMIZI ATKI",[["x","2132860712653336850",1797348595,"laquilascopa",33700,1.53,"kızların hepsinde siyah kaban kırmızı atkı var gençlerbirliği amigosu gibi hepsi","Onedio"]],""],["yerli-mali-haftasi-icin-yaptigim-kurabiyeleri-kocam-yemis","YERLİ MALI HAFTASI İÇİN YAPTIĞIM KURABİYELERİ KOCAM YEMİŞ",[["x","2132867598077329850",1797350236,"pedrazella",18100,1.231,"Oğlanın yerli malı haftası için yaptığım kurabiyeleri kocam yemiş şu an evde felaket bir kaos var","Onedio"]],""],["annen-benden-genc-ben-hala-erasmus-yapiyorum","ANNEN BENDEN GENÇ. BEN HALA ERASMUS YAPIYORUM",[["x","2132964298708402439",1797373292,"ftubayagci",508,0.4,"Annen benden genç. Ben hala Erasmus yapıyorum","Onedio"]],""],["orta-yas-krizi-geldi-catti-25","ORTA YAŞ KRİZİ GELDİ ÇATTI (25)",[["x","2133150439973720560",1797417671,"yarimmkalmis",13800,1.119,"orta yaş krizi geldi çattı (25)","Onedio"]],""],["babasi-gibi-hapsirabilen-biz","BABASI GİBİ HAPŞIRABİLEN BİZ",[["x","2133288967009169523",1797450698,"mutlumsunuz",12700,1.087,"çocuk: umarım annem gibi yemek yapabiliyosundur babası gibi hapşırabilen biz","Onedio"]],""],["1249-lira-sandim","1249 LİRA SANDIM",[["x","2133295275200696707",1797452202,"melikedkaplan",118,0.4,"1249 lira sandım, benim mevzuya uzaklık.","Onedio"]],""],["hermes-alacak-kadar-zengin-ama-a101-e-gelmesini-bekleyecek-k","HERMES ALACAK KADAR ZENGİN AMA A101’E GELMESİNİ BEKLEYECEK KADAR FAKİR",[["x","2133313942772412603",1797456653,"ilker_kocael",977,0.443,"Hermes alacak kadar zengin ama A101'e gelmesini bekleyecek kadar fakir kümelerinin kesişimi kaç kişi olabilir?","Onedio"]],""],["kedimizde-tek-degisen-parca-kuyruk","KEDİMİZDE TEK DEĞİŞEN PARÇA KUYRUK",[["x","2133622711108649066",1797530269,"evileyesonme",2400,0.607,"kedimizde tek değişen parça kuyruk","Onedio"]],""],["4-kiloluk-bir-tekir-kediden-dayak-yiyip-eve-donduk","4 KİLOLUK BİR TEKİR KEDİDEN DAYAK YİYİP EVE DÖNDÜK",[["x","2133653287140196685",1797537559,"FrauEraslan",45500,1.699,"Arkadaşım rica etti, köpeğini yürüyüşe çıkardım. Efendime söyleyeyim; köpek 58 kg, ben 48 kg. İkimiz de 4 kiloluk bir tekir kediden dayak yiyip eve döndük.","Onedio"]],""],["cam-buzlanma-cozucu-sprey-bagajda-donmus","CAM BUZLANMA ÇÖZÜCÜ SPREY BAGAJDA DONMUŞ",[["x","2133807219183415355",1797574259,"oleyimkurtulun",5400,0.806,"ankara’daki soğuğu şöyle anlatayım arabaya aldığım cam buzlanma çözücü sprey bagajda donmuş. you had one job olum ya.","Onedio"]],""],["bir-suru-hayal-kurarim-bi-tanesi-tutsa-kardir","BİR SÜRÜ HAYAL KURARIM Bİ TANESİ TUTSA KÂRDIR",[["x","2134019871650545811",1797624960,"azicikkirildim",15500,1.166,"arda turanın “bir sürü hayal kurarım bi tanesi tutsa kârdır” dediği saatlerdeyiz","Onedio"]],""],["zengini-dovme-kapisinin-onune-metro-ac","ZENGİNİ DÖVME KAPISININ ÖNÜNE METRO AÇ",[["x","2134026906408509834",1797626637,"19fyevaramadim",6400,0.855,"zengini dövme kapısının önüne metro aç","Onedio"]],""],["sabah-7-de-uyanmakla-8-de-uyanmak-arasinda-10-saat-fark-var","SABAH 7’DE UYANMAKLA 8’DE UYANMAK ARASINDA 10 SAAT FARK VAR",[["x","2134155466989334611",1797657288,"Muhammedinabisi",20500,1.286,"sabah 7’de uyanmakla 8’de uyanmak arasında 10 saat fark var","Onedio"]],""],["fakiri-dovme-montunu-yirt","FAKİRİ DÖVME MONTUNU YIRT",[["x","2134162044136145224",1797658856,"senyawest",14100,1.128,"Lan dün babam laf arasında fakiri dövme montunu yırt dedi bu önceden beridir halkımızın sık kullandığı bi söz mü yoksa babam aramızdan biri mi ona göre zınarıcam","Onedio"]],""],["erkekler-saka-yapmasin","ERKEKLER ŞAKA YAPMASIN",[["x","2134289668690551127",1797689284,"acelyae_rgul",16200,1.184,"erkekler saka yapmasın","Onedio"]],""],["10-kilo-patatesin-kalan-9-kilosu","10 KİLO PATATESİN KALAN 9 KİLOSU",[["x","2134297702276211193",1797691200,"galagirlx",52700,1.789,"İki hafta önce pazardan ucuz diye aldığım 10 kilo patatesin kalan 9 kilosu;","Onedio"]],""],["memuru-dovme-cayini-lavaboya-dok","MEMURU DÖVME ÇAYINI LAVABOYA DÖK",[["x","2134307317437120721",1797693492,"hewdevil",15000,1.152,"memuru dövme çayını lavaboya dök","Onedio"]],""],["artik-cocuk-degilsin-ama-henuz-yetiskin-gibi-de-hissetmiyors","ARTIK ÇOCUK DEĞİLSİN AMA HENÜZ YETİŞKİN GİBİ DE HİSSETMİYORSUN (26)",[["x","2134333061177192585",1797699630,"heveslendik",9900,0.996,"artık çocuk değilsin ama henüz yetişkin gibi de hissetmiyorsun (26)","Onedio"]],""],["sarki-dinlemeyi-seven-insanlarin-favori-sarkisi-yoktur","ŞARKI DİNLEMEYİ SEVEN İNSANLARIN FAVORİ ŞARKISI YOKTUR",[["x","2134333443391852787",1797699721,"araftakaldik",18400,1.238,"gerçekten şarkı dinlemeyi seven insanların favori şarkısı yoktur","Onedio"]],""],["biz-kendisini-senin-vasitanla-tanidik","BİZ KENDİSİNİ SENİN VASITANLA TANIDIK",[["x","2134361859025457619",1797706496,"nihatciftci_",30500,1.477,"Annem babama kızınca bize “Babanız” diyor. Çok affedersin de biz kendisini senin vasıtanla tanıdık.","Onedio"]],""],["evde-acilmamis-cips-varken-uyumaya-calismak","EVDE AÇILMAMIŞ CİPS VARKEN UYUMAYA ÇALIŞMAK",[["x","2134371580289438148",1797708814,"taklacimenajer",37400,1.587,"evde açılmamış cips varken uyumaya çalışmak","Onedio"]],""],["aralik-ayinin-uzunlugunu-soyle-anlatayim-4-kez-kisiligim-deg","ARALIK AYININ UZUNLUĞUNU ŞÖYLE ANLATAYIM 4 KEZ KİŞİLİĞİM DEĞİŞTİ",[["x","2134624534942851583",1797769123,"mayneymisigir",7600,0.908,"aralik ayinin uzunlugunu soyle anlatayim 4 kez kisiligim degisti","Onedio"]],""],["recel-yapmayi-biliyor-musunuz","REÇEL YAPMAYI BİLİYOR MUSUNUZ?",[["x","2134656015022919788",1797776628,"celalettinalkan",253,0.4,"Bizim arkadaş \"Reçel yapmayı biliyor musunuz?\" demişti. Benim favorimdir.","Onedio"]],""],["erkegi-dovme-arkadasin-ne-komikmis-de","ERKEĞİ DÖVME ARKADAŞIN NE KOMİKMİŞ DE",[["x","2134732301984481774",1797794816,"var_olmayan5",21900,1.316,"erkeği dövme arkadaşın ne komikmiş de","Onedio"]],""],["ogrenciyi-dovme-devam-zorunluluklu-sabah-8-dersine-cagir","ÖĞRENCİYİ DÖVME DEVAM ZORUNLULUKLU SABAH 8 DERSİNE ÇAĞIR",[["x","2134873346021945391",1797828444,"hzgoatmessi",4600,0.762,"öğrenciyi dövme devam zorunluluklu sabah 8 dersine çağır","Onedio"]],""],["muhendisi-dovme-sen-tekniker-misin-knk-diye-sor","MÜHENDİSİ DÖVME SEN TEKNİKER MİSİN KNK DİYE SOR",[["x","2134882534731239788",1797830635,"33frenchbread44",7500,0.904,"mühendisi dövme sen tekniker misin knk diye sor","Onedio"]],""],["evlenip-dugun-duzenleyen-ai-1-biz-0","EVLENİP DÜĞÜN DÜZENLEYEN AI: 1 BİZ: 0",[["x","2134907109070217637",1797836494,"mihoyum",786,0.411,"evlenip dugun duzenleyen ai: 1 biz: 0","Onedio"]],""],["smokey-eye-icin-yaratilmis-bu-gozlerde-yaslar-niye","SMOKEY EYE İÇİN YARATILMIŞ BU GÖZLERDE YAŞLAR NİYE",[["x","2135015845487169668",1797862418,"lavmiknatisiyim",12800,1.09,"smokey eye icin yaratilmis bu gozlerde yaslar niye","Onedio"]],""],["bugun-konumuz-noktalama-isaretleri","BUGÜN KONUMUZ NOKTALAMA İŞARETLERİ",[["x","2135017551872827667",1797862825,"EbruErtop90",7700,0.913,"Bugün konumuz noktalama işaretleri: ?, !, …","Onedio"]],""],["odak-suresi-benden-uzun","ODAK SÜRESİ BENDEN UZUN",[["x","2135046615190917159",1797869754,"zeufnrb",15600,1.168,"odak suresi benden uzun","Onedio","",1]],""],["babani-dovme-bi-sey-tamir-ederken-flasi-yanlis-yere-tut","BABANI DÖVME Bİ ŞEY TAMİR EDERKEN FLAŞI YANLIŞ YERE TUT",[["x","2135084745000149207",1797878845,"beniannemdogurm",10900,1.031,"babani dovme bi sey tamir ederken flasi yanlis yere tut","Onedio"]],""],["esnafi-dovme-qr-la-odicem-de","ESNAFI DÖVME QR’LA ÖDİCEM DE",[["x","2135108283593584789",1797884457,"ispatlalan",41200,1.641,"esnafi dovme qrla ödicem de","Onedio"]],""],["bakamayacaksaniz-sarj-etmeyin-kardesim","BAKAMAYACAKSANIZ ŞARJ ETMEYİN KARDEŞİM",[["x","2135370393821024709",1797946949,"jupiteryenn1",8900,0.96,"bakamayacaksanız şarj etmeyin kardeşim","Onedio","",1]],""],["garsonlara-yusuf-diye-sesleniyor","GARSONLARA YUSUF DİYE SESLENİYOR",[["x","2135485117602656516",1797974302,"osimhennkap",37700,1.591,"pederle köfteci yusufa geldik garsonlara yusuf diye sesleniyor","Onedio"]],""],["hayatimin-askina-ters-ayakta-yakalandim","HAYATIMIN AŞKINA TERS AYAKTA YAKALANDIM",[["x","2135526168912671070",1797984089,"ulmellow",62,0.4,"hayatımın aşkına ters ayakta yakalandım","Onedio"]],""],["takimdan-ayri-duz-kosu-yapiyorum","TAKIMDAN AYRI DÜZ KOŞU YAPIYORUM",[["x","2135652847429841142",1798014291,"yelsiz",373,0.4,"takımdan ayrı düz koşu yapıyorum","Onedio"]],""],["cipsi-kucukkene-annemgil-babamgil","CİPSİ KÜÇÜKKENE ANNEMGİL BABAMGİL",[["x","2135665182697570486",1798017232,"wannadevouryou",15300,1.16,"duyunca kanımın çekildiği şeyler cipsi küçükkene annemgil babamgil","Onedio"]],""],["besiktas-harbiden-sampiyon-olacak","BEŞİKTAŞ HARBİDEN ŞAMPİYON OLACAK",[["x","2135725736723874261",1798031670,"cherrycola08",476,0.4,"Beşiktaş harbiden şampiyon olacak","Onedio"]],""],["bi-gun-prenses-gibi-geliyo-bi-gun-evsiz-gibi","Bİ GÜN PRENSES GİBİ GELİYO Bİ GÜN EVSİZ GİBİ",[["x","2135974650215592408",1798091015,"uzgunumls2",116500,2.362,"ofiste bi kız var bi gün prenses gibi geliyo bi gün evsiz gibi canı nası isterse","Onedio"]],""],["kis-boyu-mandalinayla-bizim-munasebet","KIŞ BOYU MANDALİNAYLA BİZİM MÜNASEBET",[["x","2136046208024232013",1798108076,"yamusko17",14800,1.147,"kış boyu mandalinayla bizim münasebet","Onedio"]],""],["yilbasinda-kar-mar-yok","YILBAŞINDA KAR MAR YOK.",[["x","2136071971028742177",1798114218,"HavaForum",9800,0.993,"Yılbaşında kar mar yok.","Onedio"]],""],["tamam-kanka-yoksa-yok-niye-tribe-giriyorsun-ki","TAMAM KANKA YOKSA YOK NİYE TRİBE GİRİYORSUN Kİ",[["x","2136073842716033287",1798114665,"YmetliMurat",1900,0.559,"Tamam kanka yoksa yok niye tribe giriyorsun ki","Onedio"]],""],["mobil-bankaciliga-bakamama-caresizligi","MOBİL BANKACILIĞA BAKAMAMA ÇARESİZLİĞİ",[["x","2136083622088130647",1798116996,"thaiydree",22800,1.334,"Kontrolsüz para harcadıginda mobil bankacılığa bakamama caresizligi","Onedio"]],""],["kedinin-en-salak-olani-makbuldur","KEDİNİN EN SALAK OLANI MAKBULDÜR",[["x","2136481440279712053",1798211843,"berfiingurbuz",11400,1.047,"Kedinin en salak olanı makbuldür","Onedio","",1]],""],["normalde-spotify-dan-dinlemeyecegimiz-sarkiyi-editte-gorunce","NORMALDE SPOTIFY’DAN DİNLEMEYECEĞİMİZ ŞARKIYI EDİTTE GÖRÜNCE",[["x","2136590843137937695",1798237927,"yourlocalex_",16200,1.184,"normalde spotifydan dinlemeyeceğimiz şarkıyı editte görünce","Onedio"]],""],["hamambocegi-yazip-karsisina-lulululu-yazmis","HAMAMBÖCEĞİ YAZIP KARŞISINA LÜLÜLÜLÜ YAZMIŞ",[["x","2136595459372196008",1798239028,"seynayim",11100,1.037,"kardesimin ogretmeni hayvanlarin seslerini defterlerine yazmalarini istemis o da hamabocegi yazip karsisina lülülülü yazmis bagirtti","Onedio"]],""],["sana-ne-mesajlar-geliyordur-simdi","SANA NE MESAJLAR GELİYORDUR ŞİMDİ",[["x","2136750107450056755",1798275899,"Cataydost",1100,0.462,"Sana ne mesajlar geliyordur şimdi","Onedio"]],""],["gule-gule-tombisim","GÜLE GÜLE TOMBİŞİM",[["x","2136758891950076351",1798277993,"sonsuzdirenc",24100,1.361,"Güle güle tombişim","Onedio","",1]],""],["ilk-defa-kopya-cektigimiz-gun","İLK DEFA KOPYA ÇEKTİĞİMİZ GÜN",[["x","2136818658089341334",1798292242,"eziodeauditoree",2700,0.632,"İlk defa kopya çektiğimiz gün","Onedio"]],""],["hic-degisme-hep-boyle-kal-olur-mu","HİÇ DEĞİŞME HEP BÖYLE KAL OLUR MU",[["x","2136843335969165395",1798298126,"cegbeyy",10400,1.014,"hiç değişme hep böyle kal olur mu","Onedio"]],""],["tek-basiniza-sikilmayacak-misiniz","TEK BAŞINIZA SIKILMAYACAK MISINIZ",[["x","2136918031238414722",1798315935,"kesikler_",5800,0.826,"aşkı memnu izliyorum Nihal Adnanla Bihter balayına giderken tek başınıza sıkılmayacak mısınız dedi","Onedio"]],""],["ne-kadar-tembelsin-ben","“NE KADAR TEMBELSİN?” BEN:",[["x","2136934161319333972",1798319781,"hakanbutsadd",48200,1.734,"“Ne kadar tembelsin?” Ben:","Onedio"]],""],["kuru-petiboru-bu-kadar-hevesli-yiyen-en-son-dedemi-gormustum","KURU PETİBÖRÜ BU KADAR HEVESLİ YİYEN EN SON DEDEMİ GÖRMÜŞTÜM",[["x","2136937768047755302",1798320640,"imolakedisi",10300,1.01,"kuru petibörü bu kadar hevesli yiyen en son dedemi görmüştüm","Onedio","",1]],""],["herkes-dengiyle-kardesim","HERKES DENGİYLE KARDEŞİM",[["x","2136938907899924865",1798320912,"sevvaladen",2500,0.616,"çok yakisikli tam tipim olan bi çocuk yazmis ama çok yakışıklı oldugu icin cevap yazmicam herkes dengiyle kardesim","Onedio"]],""],["milletin-entelektuel-arkadaslarinin-yaninda-bize-denk-gelen","MİLLETİN ENTELEKTÜEL ARKADAŞLARININ YANINDA BİZE DENK GELEN SALAK",[["x","2137179023394381848",1798378160,"fenrvolynefreti",8700,0.952,"milletin entelektuel arkadaslarinin yaninda bize denk gelen salak","Onedio"]],""]],"C":[]}</script>
 <script>
 (function () {
 'use strict';
 
-/* ───────────── 1. Archive ─────────────
-   The sayings and comments gathered from Laklak's own Instagram and Facebook pages travel with the page.
-   The shared store only holds what happens on the wall: new comments, new sayings, edits, removals.
-   L: [id, text, [[source, post, unix time, 'v' video | 'i' image, likes], …], origin story?]
+/* ───────────── 1. The month's sayings ─────────────
+   The lines of 27 Nov – 27 Dec 2026 travel with the page, each tied to the post it was seen in.
+   The shared store only holds what happens on the wall: comments, new sayings, edits, removals.
+   L: [id, text, [[platform, post id, unix time, account, number shown, strength, the post's own words, found via, link?], …], note]
    C: [id, parent id, text, unix time, source] */
 const SEED = (function () { try { return JSON.parse($('seed').textContent); } catch (e) { return { L: [], C: [] }; } })();
 function $(id) { return document.getElementById(id); }
@@ -244,12 +258,19 @@ const PROMOTE = 3;                 // LAKs that turn a candidate into a laklak
 const SHORT = 48;                  // longest comment that can become a candidate
 const A_MIN = 6200, GUT = 4, PAD = 0.9;
 // The wall holds as many sayings as can keep readable text; of those alive at a moment, the strongest are on it.
-const A_CELL = 11500, K_MIN = 40, K_MAX = 72;
+const A_CELL = 16000, K_MIN = 28, K_MAX = 60;
 // Life. A saying is born when it was posted, rises fast, stays on top for a while, fades slowly and drops off the wall.
 // Time is the archive's own calendar, played at SPEED days a second. A saying lives in real days. Where the page fell silent for
 // long, the first LINGER days after the last post play as they were and the rest of the silence races by in GAP days: whatever
 // was still alive fades out on the way, and the wall stands empty until the next saying is born.
-const GAP = 4, LINGER = 14, SPEED = 0.4, TAIL = 21;
+const GAP = 4, LINGER = 14, SPEED = 0.2, TAIL = 14;
+// The wall's month, in days of Türkiye (UTC+3). The calendar starts on its first day and ends on its last; sayings born a little earlier are
+// already up. LIFE: a month of the internet turns over faster than a page's archive of years, so lives run at half length.
+// HOLD: seconds the wall rests on the last day, the present, before the month starts over.
+const T0 = Date.UTC(2026, 10, 26, 21) / 1000, SPAN = 31, LIFE = 0.5, HOLD = 12;      // T0: 27 November, midnight in Türkiye
+const EMBED = /*EMBED*/true;      // true in the build for one's own site: the source post plays inside the panel
+const LOCAL_NOTE = EMBED ? '' : 'Yerel mod: kaydedilmiyor';
+if (EMBED) document.documentElement.classList.add('site');      // one's own site: the panel is the saying and its post, nothing else
 const EDGE = 1.2;                  // the lead a challenger needs to take the top
 // Room. Every saying on the wall keeps a floor it can be read in: ROOM of the wall is shared out that way, and a floor is never
 // under A_UNIT px² for a short saying. What is left goes by strength, in two parts. TOP of it goes to whoever is at the very top
@@ -258,7 +279,7 @@ const EDGE = 1.2;                  // the lead a challenger needs to take the to
 const ROOM = 0.45, TOP = 0.5, A_UNIT = 3400, GA = 7;
 const peakCap = n => clamp(n / 2.5, 2, 26);
 const S_MIN = 0.03, PRIME = 3;     // below this a saying has faded out; sayings in their prime come first when room is short
-const DEBUT = 4;                   // days a new saying is on the wall whatever its strength: every new phrase gets a brief look
+const DEBUT = 2.5;                   // days a new saying is on the wall whatever its strength: every new phrase gets a brief look
 const HEAT_PULL = 0.35, PRESS_PULL = 0.9, W_NEW = 4;   // today's attention makes a saying bigger in its own days; one born on the wall starts warm
 const INK = '#0c0c0b', COAL = '#181713', PAPER = '#f3efe2';
 // Wall colours. Laklak yellow leads; the others share one lightness, so no tile outshouts another by colour alone.
@@ -298,27 +319,76 @@ function ago(t) {
 const AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 // Archive dates read the same for everyone: the day it was in Türkiye (UTC+3 all year since 2016).
 function gun(ms) { const d = new Date(ms + 3 * 3600e3); return isFinite(d) ? d.getUTCDate() + ' ' + AYLAR[d.getUTCMonth()] + ' ' + d.getUTCFullYear() : ''; }
-const SRC = { i: 'Instagram', f: 'Facebook' };
-function srcUrl(e) { return e.s === 'f' ? 'https://www.facebook.com/laklak.co/posts/' + e.c : 'https://www.instagram.com/p/' + e.c + '/'; }
-// The post itself, shown by Instagram's own embed. Its script is fetched once, when first needed, and sizes the frame.
-// If Instagram does not answer, the line "Instagram'da aç" stays in the box and the card under it carries the link.
-document.documentElement.classList.add('site');      // one's own site: the panel is the saying and its post, nothing else
-let igLib = null;
-function igReady() { return igLib || (igLib = new Promise((ok, no) => { const s = document.createElement('script'); s.async = true; s.src = 'https://www.instagram.com/embed.js'; s.onload = ok; s.onerror = no; document.head.append(s); })); }
-function embedOf(e) {
-  if (e.s !== 'i') return null;
-  const box = el('div', 'embed'), q = el('blockquote', 'instagram-media'), a = el('a', '', "Instagram'da aç ↗");
+const SRC = { x: 'X', t: 'TikTok', r: 'Reddit', y: 'YouTube', w: 'Web' };
+const OPEN = { x: "Gönderiyi X'te aç ↗", t: "TikTok'ta izle ↗", r: "Gönderiyi Reddit'te aç ↗", y: "YouTube'da izle ↗", w: 'Haberi oku ↗' };
+const UNIT = { x: 'beğeni', t: 'izlenme', r: 'oy', y: 'izlenme', w: '' };
+function srcUrl(e) {
+  return e.s === 'x' ? 'https://x.com/' + (e.u || 'i') + '/status/' + e.c
+    : e.s === 't' ? 'https://www.tiktok.com/@' + (e.u || '') + '/video/' + e.c
+    : e.s === 'r' ? 'https://www.reddit.com/r/' + (e.u || 'all') + '/comments/' + e.c + '/'
+    : e.s === 'y' ? 'https://www.youtube.com/watch?v=' + e.c
+    : e.h || '#';
+}
+const whoOf = e => e.s === 'r' ? 'r/' + (e.u || '') : e.s === 'x' || e.s === 't' ? '@' + (e.u || '') : (e.u || '');
+const big = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '').replace('.', ',') + ' Mn' : n >= 1e4 ? (n / 1e3).toFixed(1).replace(/\.0$/, '').replace('.', ',') + ' B' : n.toLocaleString('tr-TR');
+// The source post itself, shown by its platform's own player or widget. A TikTok or YouTube video starts as the saying is
+// opened; a tweet's video does not (X's player has no such thing), which is why no saying here hangs on a tweet's video.
+// A tweet that only quotes a post with a video (nm) is shown with media hidden: the words of both posts and no player.
+// A platform's script is fetched once. Where a post cannot be shown here (an article, a tweet that is gone, a script that is
+// blocked), one plain line links to it instead.
+const libs = {}, X_JS = 'https://platform.twitter.com/widgets.js';
+function lib(url) { return libs[url] || (libs[url] = new Promise((ok, no) => { const s = document.createElement('script'); s.async = true; s.src = url; s.onload = ok; s.onerror = no; document.head.append(s); })); }
+function frameOf(url, title) {
+  const f = document.createElement('iframe');
+  f.src = url; f.title = title; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  return f;
+}
+function plainOf(e) {
+  const slot = el('div', 'slot'), a = el('a', 'hl', e.cap || whoOf(e) || SRC[e.s]);
   a.href = srcUrl(e); a.target = '_blank'; a.rel = 'noopener noreferrer';
-  q.setAttribute('data-instgrm-permalink', srcUrl(e)); q.setAttribute('data-instgrm-version', '14');
-  q.append(a); box.append(q);
-  // Instagram's frame opens on the post's first picture, which is the saying itself in big letters: once the frame stands,
-  // the panel's own title would only say it a second time, so it steps back (it stays for screen readers).
-  const mo = new MutationObserver(() => { if (!box.querySelector('iframe')) return; mo.disconnect(); if (box.isConnected) $('pTitle').classList.add('sr'); });
-  mo.observe(box, { childList: true, subtree: true });
-  igReady().then(() => { const ig = window.instgrm; if (ig && ig.Embeds) ig.Embeds.process(); }).catch(() => {});
+  slot.append(a, el('span', '', [e.s === 'w' ? '' : SRC[e.s], whoOf(e)].filter(Boolean).join(' · ')));
+  return slot;
+}
+function embedOf(e) {
+  const box = el('div', 'embed embed-' + e.s);
+  if (e.s === 'x') {
+    // A tweet is the saying in its own words: under the panel's title the same line would be read twice. So for a tweet the
+    // title steps back (it stays for screen readers) and the post stands alone, as it looks on X.
+    $('pTitle').classList.add('sr'); box.classList.add('wait');
+    const plain = () => { if (box.isConnected) box.replaceWith(plainOf(e)); };
+    lib(X_JS).then(() => new Promise((ok, no) => { const tw = window.twttr; if (tw && tw.ready) tw.ready(ok); else no(); }))
+      .then(t => t.widgets.createTweet(e.c, box, e.nm ? { theme: 'dark', dnt: true, conversation: 'none', align: 'center', cards: 'hidden' } : { theme: 'dark', dnt: true, conversation: 'none', align: 'center' })).then(n => { box.classList.remove('wait'); if (!n) plain(); }).catch(plain);
+  } else if (e.s === 't') box.append(frameOf('https://www.tiktok.com/player/v1/' + e.c + '?autoplay=1&rel=0', 'TikTok video'));
+  else if (e.s === 'y') box.append(frameOf('https://www.youtube.com/embed/' + e.c + '?autoplay=1&playsinline=1&rel=0', 'YouTube video'));
+  else if (e.s === 'r') {
+    const q = el('blockquote', 'reddit-embed-bq'), a = el('a', '', 'r/' + (e.u || '')), s = document.createElement('script');
+    a.href = srcUrl(e); a.target = '_blank'; a.rel = 'noopener noreferrer'; q.dataset.embedTheme = 'dark'; q.dataset.embedHeight = '520'; q.append(a);
+    s.async = true; s.charset = 'UTF-8'; s.src = 'https://embed.reddit.com/widgets.js';
+    box.append(q, s);
+  } else return plainOf(e);
   return box;
 }
-setTimeout(() => igReady().catch(() => {}), 1500);      // Instagram's script is ready before the first saying is opened
+// TikTok's player does not always start by itself, even where its address asks it to (seen on the live page: after a real
+// click it stood on its first frame). It says when it is ready, so the page then asks it to play: with sound, and if the
+// browser will not let a video sound (no click came before it), without.
+let tkFrame = null, tkPlaying = false, tkTimer = 0;
+function tk(f, type) { try { f.contentWindow.postMessage({ type, 'x-tiktok-player': true }, 'https://www.tiktok.com'); } catch (e) {} }
+window.addEventListener('message', ev => {
+  if (ev.origin !== 'https://www.tiktok.com') return;
+  const f = document.querySelector('#pMedia .embed-t iframe');
+  if (!f || ev.source !== f.contentWindow) return;
+  let d = ev.data;
+  if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
+  if (!d || d['x-tiktok-player'] !== true) return;
+  if (d.type === 'onPlayerReady') {
+    tkFrame = f; tkPlaying = false; clearTimeout(tkTimer);
+    tk(f, 'unMute'); tk(f, 'play');
+    tkTimer = setTimeout(() => { if (tkFrame === f && f.isConnected && !tkPlaying) { tk(f, 'mute'); tk(f, 'play'); } }, 1200);
+  } else if (d.type === 'onStateChange' && d.value === 1 && tkFrame === f) tkPlaying = true;
+});
+setTimeout(() => lib(X_JS).catch(() => {}), 1500);      // most sayings are tweets: X's script is ready before the first one is opened
+
 // Shared data is untrusted: keep only the fields and shapes the page knows.
 function mkDoc(id, x) {
   if (!x || typeof x.text !== 'string') return null;
@@ -332,7 +402,15 @@ function mkDoc(id, x) {
   if (Array.isArray(x.src)) {
     // Where the saying was posted: the origin picture or video lives there.
     const a = [];
-    for (const e of x.src.slice(0, 6)) if (e && SRC[e.s] && typeof e.c === 'string' && /^[\w-]{5,90}$/.test(e.c)) a.push({ s: e.s, c: e.c, t: +e.t || 0, m: e.m === 'v' ? 'v' : 'i', l: Math.max(0, +e.l || 0) });
+    for (const e of x.src.slice(0, 6)) if (e && SRC[e.s] && typeof e.c === 'string' && /^[\w-]{5,90}$/.test(e.c)) {
+      const o = { s: e.s, c: e.c, t: +e.t || 0, l: Math.max(0, +e.l || 0), P: clamp(+e.P || 0, 0, 2.6) };
+      if (typeof e.u === 'string' && /^[\w.\- ]{1,40}$/.test(e.u)) o.u = e.u;
+      if (typeof e.cap === 'string' && e.cap.trim()) o.cap = e.cap.trim().slice(0, 300);
+      if (typeof e.via === 'string' && /^[\w .'-]{2,30}$/.test(e.via)) o.via = e.via;
+      if (typeof e.h === 'string' && /^https:\/\/[\w.-]+\/[\w./-]*$/.test(e.h)) o.h = e.h.slice(0, 300);
+      if (e.nm) o.nm = 1;      // a tweet that quotes a video: shown with media hidden
+      if (e.s !== 'w' || o.h) a.push(o);
+    }
     if (a.length) d.src = a;
   }
   if (SRC[x.s]) d.s = x.s;           // a comment brought over from that page
@@ -349,7 +427,7 @@ function rawOf(d, part) {
 /* ───────────── 3. State ───────────── */
 const BUILTIN = new Map();
 for (const a of SEED.L || []) {
-  const src = (a[2] || []).map(e => ({ s: e[0], c: e[1], t: e[2], m: e[3], l: e[4] }));
+  const src = (a[2] || []).map(e => ({ s: e[0], c: e[1], t: e[2], u: e[3], l: e[4], P: e[5], cap: e[6], via: e[7], h: e[8], nm: e[9] }));
   let at = 0; for (const e of src) if (e.t && (!at || e.t < at)) at = e.t;
   const d = mkDoc(a[0], { k: 'laklak', text: a[1], at: at * 1000, src, origin: a[3] }); if (d) BUILTIN.set(d.id, d);
 }
@@ -382,7 +460,7 @@ const isGone = id => popped.has(id) || !!myPulse.x[id];
 // On a narrow screen the panel lies over the wall. The wall waits there, so what a pop set off is still to be seen on return.
 const wideMq = window.matchMedia ? matchMedia('(min-width:900px)') : null;
 const covered = () => (!!S.open || ixOpen) && !(wideMq && wideMq.matches);
-function saveGone() { try { localStorage.setItem('laklak.x', JSON.stringify(Object.keys(myPulse.x))); } catch (e) {} }
+function saveGone() { try { localStorage.setItem('laklak.ay.x', JSON.stringify(Object.keys(myPulse.x))); } catch (e) {} }
 
 /* ───────────── 4. Wall engine: power diagram, relaxed every frame ─────────────
    Each cell is the set of points closest to its site in power distance, clipped to the wall.
@@ -582,44 +660,35 @@ function lifeAt(u, r, p, f) {
   if (u < r + p) return 1 - 0.15 * (u - r) / p;
   return 0.85 / Math.pow(1 + (u - r - p) / f, 2);
 }
-// Every post of a saying is a life; a repost is a second, smaller one. How strong a life gets comes from the likes of that post
-// measured against the posts around it (the page's following changed a lot over time), plus a little for the talk under it.
-// How fast it rises and how long it lasts is this page's model: the archive has no day-by-day numbers.
+// A saying's life starts when its source post went up. How strong it gets comes from that post's reach, measured within its own
+// platform when the page was built (likes on X, plays on TikTok, views on YouTube; where no number was known, a middle value), plus a little for
+// the talk under it here. How fast it rises and how long it lasts is this page's model: there are no day-by-day numbers.
 function buildLives() {
   const posts = [];
   for (const d of S.docs.values()) {
     if (d.k !== 'laklak') continue;
-    if (d.src) { let first = Infinity; for (const e of d.src) if (e.t && e.t < first) first = e.t; for (const e of d.src) if (e.t) posts.push({ id: d.id, t: e.t, l: e.l, again: e.t !== first }); }
-    else { const t = Math.round((d.promoted || d.at || 0) / 1000); if (t) posts.push({ id: d.id, t, l: -1, again: false }); }      // born on the wall: no likes to go by
+    if (d.src) { let first = Infinity; for (const e of d.src) if (e.t && e.t < first) first = e.t; for (const e of d.src) if (e.t) posts.push({ id: d.id, t: e.t, P: e.P, again: e.t !== first }); }
+    else { const t = Math.round((d.promoted || d.at || 0) / 1000); if (t) posts.push({ id: d.id, t, P: 0, again: false, wall: true }); }      // born on the wall: no numbers to go by
   }
   posts.sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
-  const liked = posts.filter(p => p.l >= 0);
-  liked.forEach((p, i) => { const w = liked.slice(Math.max(0, i - 8), i + 9).map(x => x.l).sort((a, b) => a - b); p.rel = p.l / Math.max(1, w[w.length >> 1]); });
-  const lives = new Map(), marks = [], years = [], gaps = [], quiet = [];
-  let tau = 0, yr = 0, home = 0;
-  posts.forEach((p, i) => {
-    if (i) {
-      const last = posts[i - 1].t, gap = (p.t - last) / 86400;
-      if (gap > LINGER + GAP) {
-        marks.push([tau + LINGER, (last + LINGER * 86400) * 1000]);
-        // The race starts slowly and speeds up: what is still alive is seen to fade, and the dead stretch after it goes by fast.
-        for (let j = 1; j < 8; j++) marks.push([tau + LINGER + GAP * j / 8, (last + (LINGER + (gap - LINGER) * Math.expm1(3 * j / 8) / Math.expm1(3)) * 86400) * 1000]);
-        gaps.push(tau + LINGER + GAP / 2); quiet.push({ a: tau + LINGER, b: tau + LINGER + GAP, t0: last * 1000, t1: p.t * 1000 });
-        tau += LINGER + GAP;
-      } else tau += gap;
-    }
-    marks.push([tau, p.t * 1000]); if (i === 44) home = tau;
-    const y = new Date(p.t * 1000 + 3 * 3600e3).getUTCFullYear(); if (y !== yr) { yr = y; years.push([tau, String(y)]); }
+  const lives = new Map(), years = [];
+  let late = 0;
+  for (const p of posts) {
+    const tau = (p.t - T0) / 86400;
+    if (p.wall && tau + 2 > late) late = tau + 2;
     let a = lives.get(p.id); if (!a) lives.set(p.id, a = []);
     const temper = rnd(p.id, 0x9e3779b9), talk = Math.min(0.5, 0.1 * (kids.get(p.id) || []).length);
-    const P = clamp(Math.pow(p.rel == null ? 1 : p.rel, 0.7), 0.4, 2.6) * (p.again ? 0.8 : 1) + talk;
-    a.push({ tau, t: p.t * 1000, P, r: temper < 0.35 ? 1 : temper < 0.72 ? 3 : temper < 0.93 ? 7 : 21,   // famous in a day, in a week, in a month
-      p: (p.again ? 8 : 14) * Math.sqrt(P) * (0.7 + 0.9 * rnd(p.id, 77)), f: 9 + 9 * rnd(p.id, 1234) });
-  });
-  T.lives = lives; T.marks = marks; T.years = years; T.gaps = gaps; T.quiet = quiet; T.posts = posts.length;
-  // The calendar runs on a little after the last post, but not past today.
-  T.end = marks.length ? marks[marks.length - 1][0] + clamp((Date.now() - marks[marks.length - 1][1]) / 864e5, 2, TAIL) : 1;
-  T.home = home;
+    const P = clamp(p.P || 1, 0.4, 2.6) * (p.again ? 0.8 : 1) + talk;
+    a.push({ tau, t: p.t * 1000, P, r: LIFE * (temper < 0.35 ? 1 : temper < 0.72 ? 3 : temper < 0.93 ? 7 : 21),   // famous in hours, in days, in a week or two
+      p: LIFE * (p.again ? 8 : 14) * Math.sqrt(P) * (0.7 + 0.9 * rnd(p.id, 77)), f: LIFE * (9 + 9 * rnd(p.id, 1234)) });
+  }
+  // A played day is a real day. The calendar is the month; seen later, it runs on to that day (TAIL days at most), and to two
+  // days after a saying that was added on the wall.
+  T.lives = lives; T.marks = [[0, T0 * 1000], [SPAN, (T0 + SPAN * 86400) * 1000]]; T.gaps = []; T.quiet = []; T.posts = posts.length;
+  T.end = Math.max(clamp((Date.now() / 1000 - T0) / 86400, SPAN, SPAN + TAIL), late);
+  T.home = SPAN - 7;               // a first visit opens a week before the last day: the present is half a minute away
+  for (let k = 0; k < T.end - 2; k += 7) { const d = new Date((T0 + k * 86400) * 1000 + 3 * 3600e3); years.push([k, d.getUTCDate() + ' ' + up(AYLAR[d.getUTCMonth()])]); }
+  T.years = years;
   realFor = -1;
   if (T.now >= T.end) T.now = 0;
 }
@@ -642,7 +711,7 @@ function lifeOf(id, tau) {
   let m = 0;
   for (const l of a) {
     const u = (now - l.t) / 864e5; if (u <= 0) continue;
-    const v = l.P * lifeAt(u, l.r, l.p, l.f);
+    const v = Math.max(l.P * lifeAt(u, l.r, l.p, l.f), u < l.r ? 1.01 * S_MIN : 0);
     if (v > m) { m = v; AGE = u; PH = u < l.r ? 1 - u / l.r : u < l.r + l.p ? 0 : -Math.min(1, (u - l.r - l.p) / (2.5 * l.f)); }
   }
   return m > S_MIN ? m : 0;
@@ -790,7 +859,7 @@ function draw() {
 }
 
 /* ───────────── 8. Frame loop ───────────── */
-let lastTs = 0, asleep = false, quiet = 0, frameNo = 0, stageAt = 0, savedAt = 0, seekTo = null, seeking = false;
+let lastTs = 0, asleep = false, quiet = 0, frameNo = 0, stageAt = 0, savedAt = 0, seekTo = null, seeking = false, holdAt = 0;
 const ptr = { x: 0, y: 0, inside: false, down: null };
 function wake() { asleep = false; quiet = 0; }
 function frame(ts) {
@@ -802,11 +871,13 @@ function frame(ts) {
   stepPress(dt);
   // Time flows while nothing is open: the wall waits for whoever is reading.
   const flows = S.play && !seeking && !S.open && !ixOpen;
+  if (!flows) holdAt = 0;
   if (flows) {
-    T.now += dt * SPEED;
-    if (T.now >= T.end) seek(0);
+    // The month plays up to its last day, rests there for a moment, and starts over.
+    if (T.now >= T.end - 0.02) { if (!holdAt) holdAt = ts; else if (ts - holdAt > HOLD * 1000) { holdAt = 0; seek(0); } }
+    else { holdAt = 0; T.now = Math.min(T.end - 0.01, T.now + dt * SPEED); }
     paintTime();
-    if (ts - savedAt > 5000) { savedAt = ts; try { localStorage.setItem('laklak.t', T.now.toFixed(2)); } catch (e) {} }
+    if (ts - savedAt > 5000) { savedAt = ts; try { localStorage.setItem('laklak.ay.t', T.now.toFixed(2)); } catch (e) {} }
   }
   if (ts - stageAt > 250) { stageAt = ts; syncNodes(); }
   setTargets(dt);
@@ -959,7 +1030,7 @@ function syncNodes() {
     nd.aday = aday; nd.level = aday ? Math.min(1, (lakN.get(d.id) || 0) / PROMOTE) : 1;
     nd.dying = false; nd.heat = heat.get(d.id) || 0;
     const longest = Math.max.apply(null, text.split(' ').map(w => w.length));
-    nd.base = (aday ? 0.5 : 1) * clamp(0.62 + text.length / 30 + (longest > 11 ? 0.3 : 0), 0.75, 1.7);   // longer sayings need more room
+    nd.base = (aday ? 0.5 : 1) * clamp(0.62 + text.length / 30 + (longest > 9 ? 0.03 * longest : 0), 0.75, 2.2);   // longer sayings need more room
   }
   const now = performance.now();
   for (const nd of N.values()) if (!seen.has(nd.id) && !nd.dying) { nd.dying = true; nd.dyingAt = now; }
@@ -1099,7 +1170,7 @@ function drawRiver() {
     let max = 0, best = -1, alive = 0;
     for (let i = 0; i < n; i++) {
       let m = 0;
-      for (const l of lives[i]) { const u = (now - l.t) / 864e5; if (u > 0) { const v = l.P * lifeAt(u, l.r, l.p, l.f); if (v > m) m = v; } }
+      for (const l of lives[i]) { const u = (now - l.t) / 864e5; if (u > 0) { const v = Math.max(l.P * lifeAt(u, l.r, l.p, l.f), u < l.r ? 1.01 * S_MIN : 0); if (v > m) m = v; } }
       s[i] = m > S_MIN ? m : 0;
       if (s[i]) { alive++; if (m > max) { max = m; best = i; } }
     }
@@ -1120,7 +1191,7 @@ function drawRiver() {
   rctx.globalAlpha = 1; rctx.fillStyle = INK;
   for (const q of T.quiet) { const x0 = Math.round(q.a / T.end * w), x1 = Math.round(q.b / T.end * w); for (let x = x0 + 1; x < x1; x += 4) rctx.fillRect(x, 0, 2, h); }   // a long silence, shortened: hatched
   const yb = $('years'); yb.textContent = '';
-  for (const [tau, label] of T.years) { const sp = el('span', '', label); sp.style.left = (100 * tau / T.end).toFixed(2) + '%'; yb.append(sp); }
+  for (const [tau, label] of T.years) { const sp = el('span', '', label); sp.style.left = (100 * tau / T.end).toFixed(2) + '%'; yb.append(sp); if (sp.offsetLeft + sp.offsetWidth > w - 2) sp.remove(); }
   paintTime();
 }
 function askRiver() { riverDirty = true; clearTimeout(riverTimer); riverTimer = setTimeout(() => { if (riverDirty) drawRiver(); }, 120); }
@@ -1139,8 +1210,8 @@ function seek(tau, soft) {
   }
   draw(); paintTime(); wake();
 }
-function togglePlay() { S.play = !S.play; try { localStorage.setItem('laklak.play', S.play ? '1' : '0'); } catch (e) {} syncUi(); wake(); }
-function keepTime() { try { localStorage.setItem('laklak.t', T.now.toFixed(2)); } catch (e) {} }
+function togglePlay() { S.play = !S.play; try { localStorage.setItem('laklak.ay.play', S.play ? '1' : '0'); } catch (e) {} syncUi(); wake(); }
+function keepTime() { try { localStorage.setItem('laklak.ay.t', T.now.toFixed(2)); } catch (e) {} }
 
 /* ───────────── 10. Store: shared when reachable, local otherwise ───────────── */
 const canWrite = () => S.conn === 'local' || (S.conn === 'db' && S.me.canWrite !== false);
@@ -1150,7 +1221,7 @@ const canDelete = d => S.conn === 'local' || (canWrite() && (S.me.canEdit || (!!
 let sayTimer = 0;
 function say(msg, keep) {
   setText($('status'), msg); clearTimeout(sayTimer);
-  if (!keep) sayTimer = setTimeout(() => setText($('status'), S.conn === 'local' ? '' : ''), 5000);
+  if (!keep) sayTimer = setTimeout(() => setText($('status'), S.conn === 'local' ? LOCAL_NOTE : ''), 5000);
 }
 function fail(e) {
   const code = e && e.code;
@@ -1225,7 +1296,7 @@ function cleanPulse(x) {
 function setConn(c) {
   if (S.conn === c) return;
   S.conn = c;
-  say(c === 'local' ? '' : '', true);
+  say(c === 'local' ? LOCAL_NOTE : '', true);
   rebuild();
   if (c === 'local') for (const fn of pulseQueue.splice(0)) fn();       // no store: what waited for it applies here
 }
@@ -1292,7 +1363,7 @@ function openPanel(id) {
   renderPanel(); sizeCanvas(); wake();
   $('pClose').focus({ preventScroll: true });
 }
-function stopMedia() { $('pMedia').replaceChildren(); mediaKey = null; }      // a hidden panel must not keep playing
+function stopMedia() { if (EMBED) { $('pMedia').replaceChildren(); mediaKey = null; } }      // a hidden panel must not keep playing
 function closePanel() {
   if (!S.open) return;
   stopMedia();
@@ -1364,19 +1435,23 @@ function renderPanel() {
         if (/^video\//.test(d.mime)) { const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = '/_blob/' + d.asset; m.append(v); }
         else { const i = new Image(); i.alt = up(d.text) + ' çıkış görseli'; i.src = '/_blob/' + d.asset; m.append(i); }
       }
-      // The post on Laklak's own page that carries the origin picture or video: the saying's first appearance, with nothing
-      // around it. A saying that only lives on Facebook cannot be shown here: one line links to it.
-      const e0 = src.find(e => e.s === 'i') || src[0];
-      if (e0) {
-        const f = embedOf(e0);
-        if (f) m.append(f);
-        else { const slot = el('div', 'slot'), a = el('a', '', "Facebook'ta aç ↗"); a.href = srcUrl(e0); a.target = '_blank'; a.rel = 'noopener noreferrer'; slot.append(a); m.append(slot); }
-      }
+      // Where the line was seen: the post it is tied to. In the artifact that is a card with a link; where the page may show
+      // other sites (EMBED), it is the post itself (video, picture or tweet) and nothing around it.
+      src.forEach((e, i) => {
+        if (EMBED) { const f = embedOf(e); if (f) m.append(f); return; }      // on one's own site the post itself is all there is to see
+        const slot = el('div', 'slot'), who = el('div', 'who');
+        who.append(el('span', 'pf', SRC[e.s]), el('span', '', [whoOf(e), e.t ? gun(e.t * 1000) : ''].filter(Boolean).join(' · ')));
+        slot.append(who);
+        if (e.cap) slot.append(el('p', 'cap', e.cap));
+        const a = el('a', i ? 'more' : '', OPEN[e.s]); a.href = srcUrl(e); a.target = '_blank'; a.rel = 'noopener noreferrer';
+        slot.append(a, el('span', '', [e.l ? big(e.l) + ' ' + UNIT[e.s] : '', e.via ? e.via + ' üzerinden bulundu' : ''].filter(Boolean).join(' · ')));
+        m.append(slot);
+      });
       if (d.link || (!src.length && !d.asset)) {
         const slot = el('div', 'slot'), a = el('a', src.length ? 'more' : '', d.link ? 'Çıkış videosunu aç ↗' : "YouTube'da ara ↗");
         a.target = '_blank'; a.rel = 'noopener noreferrer';
         if (d.link) { let host = ''; try { host = new URL(d.link).hostname.replace(/^www\./, ''); } catch (e) {} a.href = d.link; slot.append(a, el('span', '', host)); }
-        else { a.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(d.text.toLocaleLowerCase('tr-TR')); slot.append(el('span', '', 'Çıkış videosu henüz eklenmedi.'), a); }
+        else { a.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(d.text.toLocaleLowerCase('tr-TR')); slot.append(el('span', '', 'Kaynak henüz eklenmedi.'), a); }
         m.append(slot);
       }
     }
@@ -1385,7 +1460,7 @@ function renderPanel() {
   $('pPump').hidden = !nd;
   $('pBack').hidden = !(isLak && isGone(id));
   $('pPromote').hidden = isLak || !canEdit();
-  $('pEdit').hidden = true;
+  $('pEdit').hidden = EMBED || !isLak || !canEdit();
   if ($('pEdit').hidden) $('editForm').hidden = true;
   paintShare();
 
@@ -1409,8 +1484,8 @@ function renderPanel() {
   if (ask.length && USER) USER.profiles(ask).then(ps => { for (const u of ask) names.set(u, (ps && ps[u] && ps[u].name) || ''); if (S.open === id) for (const c of ks) { const r = rows.get(c.id); if (r) setText(r.by, nameOf(c) + ' · ' + when(c)); } }).catch(() => {});
 
   const w = canWrite(), wait = S.conn === 'connecting';
-  $('pForm').hidden = true;
-  $('pCommentsH').hidden = $('pNote').hidden = !ks.length;      // no store here: no talk to show, none to take
+  $('pForm').hidden = EMBED || (!w && !wait);
+  $('pCommentsH').hidden = $('pNote').hidden = EMBED && !ks.length;      // on one's own site there is no store: no talk to show, none to take
   $('draft').disabled = wait; $('send').disabled = wait;
   setText($('pNote'), !w && !wait ? 'Bu sayfada yalnızca okuyabilirsin. Yorum yazmak için sahibinden katkı izni iste.'
     : '48 karakteri geçmeyen yorumlara LAK verilir. ' + PROMOTE + ' LAK alan söz laklak olur.');
@@ -1460,7 +1535,7 @@ function syncUi() {
   let left = 0, g = 0; for (const d of S.docs.values()) if (d.k === 'laklak') isGone(d.id) ? g++ : left++;
   setText($('hintGone'), g ? ' · ' + g + ' patladı' : '');
   $('empty').hidden = !(g > 0 && !left); if (!$('empty').hidden) $('hush').hidden = true;
-  $('addBtn').hidden = true;
+  $('addBtn').hidden = EMBED || !canEdit();
   if ($('addBtn').hidden) toggleAdd(false);
   $('eFileRow').hidden = !ASSETS || S.conn !== 'db';
 }
@@ -1624,14 +1699,14 @@ window.addEventListener('pagehide', keepTime);
 function start(saved) {
   saved = saved || {};
   let play = !CALM;
-  try { const v = localStorage.getItem('laklak.play'); if (v === '0' || v === '1') play = v === '1'; } catch (e) {}
+  try { const v = localStorage.getItem('laklak.ay.play'); if (v === '0' || v === '1') play = v === '1'; } catch (e) {}
   S.play = saved.play != null ? !!saved.play : play;
-  try { const a = JSON.parse(localStorage.getItem('laklak.x') || '[]'); if (Array.isArray(a)) for (const id of a.slice(0, 3000)) if (typeof id === 'string' && id) myPulse.x[id] = 1; } catch (e) {}
+  try { const a = JSON.parse(localStorage.getItem('laklak.ay.x') || '[]'); if (Array.isArray(a)) for (const id of a.slice(0, 3000)) if (typeof id === 'string' && id) myPulse.x[id] = 1; } catch (e) {}
   measureFonts();
   rebuild();
-  // Where the calendar stands: where this viewer left it, else a day early in May 2018 when the wall is already full.
+  // Where the calendar stands: where this viewer left it, else a week before the month's last day.
   let t0 = T.home;
-  try { const v = parseFloat(localStorage.getItem('laklak.t')); if (isFinite(v) && v >= 0 && v < T.end) t0 = v; } catch (e) {}
+  try { const v = parseFloat(localStorage.getItem('laklak.ay.t')); if (isFinite(v) && v >= 0 && v < T.end) t0 = v; } catch (e) {}
   if (saved.tau != null && isFinite(+saved.tau) && +saved.tau >= 0 && +saved.tau < T.end) t0 = +saved.tau;
   seek(t0); booted = true; drawRiver(); syncUi();
   requestAnimationFrame(frame);

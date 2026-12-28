@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laklak canlı duvar</title>
+<meta name="description" content="Laklak, dillere pelesenk olmuş sözlerin canlı duvarı. Laklak'ın Instagram ve Facebook arşivindeki her söz paylaşıldığı gün doğar, hızla şişer, bir süre zirvede kalır, yavaşça söner ve duvardan düşer; en güçlü olan diğerlerini küçültür.">
+<link rel="preconnect" href="https://www.instagram.com">
+<link href="https://fonts.googleapis.com/css2?family=Khand:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Plan: one world, black ground. Laklak yellow is the accent and leads the wall; five more tile colours (PAL in the script)
+     sit beside it, all carrying the same ink. The wall fills the screen; content opens in a panel on the right, in its tile's colour.
+     Under the wall runs time: a river of every saying's rise and fade over the archive's calendar, with a playhead to drag. */
+  --ink:#0c0c0b; --coal:#181713; --line:#33302a; --lak:#f6c81c; --paper:#f3efe2; --mute:#a39d8d;
+  --display:"Khand","Arial Narrow","Roboto Condensed",Impact,sans-serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;overflow:hidden;background:var(--ink);color:var(--paper);font:400 16px/1.45 var(--body)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn{font:700 17px/1 var(--display);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;background:var(--lak);color:var(--ink);border:0;border-radius:4px;padding:11px 14px 8px}
+.btn.ghost{background:none;color:var(--lak);box-shadow:inset 0 0 0 1.5px var(--lak)}
+.btn:disabled{opacity:.45;cursor:default}
+.link{background:none;border:0;padding:0;color:var(--mute);font-size:14px;text-decoration:underline}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{flex:none;position:relative;display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 16px;border-bottom:1px solid var(--line)}
+.logo{margin:0;padding-top:6px;font:700 40px/1 var(--display);letter-spacing:.01em;color:var(--lak)}
+.slogan{flex:1;min-width:0;margin:0;padding-top:5px;font:600 15px/1.1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tool{flex:none;font:700 16px/1 var(--display);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;background:none;color:var(--lak);border:0;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--lak);padding:10px 12px 7px}
+.tool[aria-pressed="true"]{background:var(--lak);color:var(--ink)}
+.tool .n{opacity:.7;font-variant-numeric:tabular-nums}
+.add{position:absolute;z-index:5;top:100%;right:16px;display:flex;gap:8px;width:min(420px,calc(100% - 32px));margin-top:8px;padding:10px;background:var(--coal);border:1px solid var(--line);border-radius:6px}
+.add input{flex:1;min-width:0}
+input,textarea{background:var(--ink);border:1px solid var(--line);border-radius:4px;padding:9px 10px;width:100%}
+textarea{resize:vertical;min-height:44px}
+@media (max-width:760px){.slogan{display:none}.top{gap:8px;padding:6px 12px}.logo{font-size:34px;margin-right:auto}.tool{font-size:14.5px;padding:9px 9px 6px}.tool .st,.tool .n{display:none}}
+</style>
+<header class="top">
+  <h1 class="logo">LAKLAK</h1>
+  <p class="slogan">Zannetme ki şöyle böyle bir söz, haydi söyle sen de böyle bir söz</p>
+  <button class="tool" id="allBtn" type="button" aria-expanded="false" title="Bütün sözlerin listesi">Tümü <span class="n" id="allN"></span></button>
+  <button class="tool" id="addBtn" type="button" aria-expanded="false" hidden>+ Laklak</button>
+  <form class="add" id="addForm" hidden>
+    <label class="sr" for="newLak">Yeni laklak</label>
+    <input id="newLak" maxlength="80" autocomplete="off" placeholder="Dillere pelesenk olan söz">
+    <button class="btn" type="submit">Ekle</button>
+  </form>
+</header>
+
+<style>
+.stage{flex:1;min-height:0;position:relative;display:flex}
+.wall{flex:1;min-width:0;position:relative;overflow-x:hidden;overflow-y:auto}
+#cv{display:block;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:-4px}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;pointer-events:none}
+.empty p{margin:0;font:700 clamp(36px,7vw,68px)/1 var(--display);text-transform:uppercase;text-wrap:balance;color:var(--lak)}
+.empty .btn{pointer-events:auto}
+.hush p{color:#3a372e}
+.hush{gap:10px}
+.hush span{font:600 14px/1.3 var(--body);letter-spacing:.02em;color:var(--mute)}
+@media (min-width:900px){.has-panel .wall{margin-right:420px}}
+</style>
+<main class="stage">
+  <div class="wall" id="wall">
+    <canvas id="cv" tabindex="0" role="application" aria-label="Laklak duvarı. Ok tuşlarıyla söz seç, Enter ile patlat ve aç."></canvas>
+    <div class="empty hush" id="hush" hidden><p>Sessizlik</p><span id="hushNote"></span></div>
+    <div class="empty" id="empty" hidden>
+      <p>Hepsini patlattın</p>
+      <button class="btn" id="refill" type="button">Duvarı yeniden doldur</button>
+    </div>
+  </div>
+  <p class="sr" id="srNow" aria-live="polite"></p>
+
+  <style>
+  .panel{position:absolute;z-index:3;top:0;right:0;bottom:0;width:min(420px,100%);display:flex;flex-direction:column;gap:14px;padding:16px 20px 28px;background:var(--coal);border-left:1px solid var(--line);overflow-y:auto}
+  .panel>*{flex:none}
+  .p-head{display:flex;align-items:flex-start;gap:8px;min-height:34px}
+  .chips{flex:1;display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
+  .chip{font:600 13px/1 var(--display);letter-spacing:.07em;text-transform:uppercase;text-align:left;padding:6px 8px 3px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--mute)}
+  button.chip{color:var(--paper)}
+  .chip.on{background:var(--lak);border-color:var(--lak);color:var(--ink)}
+  .x{flex:none;width:34px;height:34px;border:0;border-radius:4px;background:none;color:var(--paper);font-size:26px;line-height:1}
+  .panel h2{margin:0;font:700 clamp(34px,6vw,46px)/.98 var(--display);text-transform:uppercase;text-wrap:balance;overflow-wrap:anywhere;color:var(--lak)}
+  .panel h3{margin:6px 0 0;font:700 19px/1 var(--display);letter-spacing:.07em;text-transform:uppercase}
+  .panel h3 span{color:var(--mute)}
+  .media{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#000}
+  .media img,.media video{display:block;width:100%;max-width:100%;max-height:300px;object-fit:contain}
+  .slot{display:flex;flex-direction:column;gap:7px;padding:14px 16px;background:var(--coal);color:var(--mute);font-size:15px}
+  .slot a{align-self:flex-start;font:700 19px/1.05 var(--display);letter-spacing:.06em;color:var(--lak);text-decoration:none;border-bottom:1.5px solid var(--lak)}
+  .slot a.more{margin-top:6px;font-size:16px;border-bottom-width:1px}
+  .embed{display:flex;justify-content:center;background:var(--coal)}
+  .embed:empty{display:none}
+  .embed>*{margin:0 auto!important}
+  .embed iframe{width:100%!important;box-sizing:border-box!important;min-width:0!important;max-width:540px!important}      /* Instagram's script gives its frame no width of its own */
+  .embed blockquote{width:100%;box-sizing:border-box;padding:14px 16px;border:0;background:none;color:var(--mute);font-size:15px}
+  .embed blockquote a{color:inherit}
+  .site .acts,.site .origin{display:none}
+  .ix-head{margin:0;font:700 30px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;color:var(--lak);flex:1;padding-top:6px}
+  .ix-head span{color:var(--mute)}
+  .ix{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+  .ix-b{display:flex;align-items:baseline;gap:10px;width:100%;padding:9px 0 7px;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:var(--paper)}
+  .ix-b:hover .ix-t{color:var(--lak)}
+  .ix-b.gone .ix-t{color:var(--mute)}
+  .ix-t{flex:1;min-width:0;font:700 21px/1.05 var(--display);letter-spacing:.01em;overflow-wrap:anywhere}
+  .ix-m{flex:none;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+  .origin{margin:0;max-width:60ch;font-size:15.5px}
+  .acts,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .share{flex:1;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+  .edit{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:6px}
+  .edit label{margin-top:4px;font-size:13.5px;color:var(--mute)}
+  .edit .row{margin-top:8px;justify-content:space-between}
+  .composer{display:flex;flex-direction:column;gap:8px}
+  .composer .row{justify-content:space-between}
+  .dh,.note{margin:0;color:var(--mute);font-size:13.5px}
+  .dh.ok{color:var(--lak)}
+  .clist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+  .c{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .c-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+  .c-text{margin:0;font-size:15.5px;overflow-wrap:anywhere}
+  .c-text.short{font:700 22px/1.02 var(--display);letter-spacing:.01em;padding-top:3px}
+  .c-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--mute);font-size:13px}
+  .c-acts{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .lak{min-width:58px;font:700 15px/1 var(--display);letter-spacing:.07em;padding:9px 9px 6px;border:0;border-radius:4px;background:none;color:var(--lak);box-shadow:inset 0 0 0 1.5px var(--lak)}
+  .lak[aria-pressed="true"]{background:var(--lak);color:var(--ink)}
+  .lak:disabled{opacity:.45;cursor:default}
+  </style>
+  <aside class="panel" id="panel" aria-label="Laklak içeriği" hidden>
+    <div class="p-head">
+      <div class="chips" id="pChips"></div>
+      <button class="x" id="pClose" type="button" aria-label="Kapat">×</button>
+    </div>
+    <h2 id="pTitle"></h2>
+    <div class="media" id="pMedia"></div>
+    <p class="origin" id="pOrigin"></p>
+    <div class="acts">
+      <button class="btn" id="pPump" type="button" title="Basılı tuttukça şişer">Şişir</button>
+      <button class="btn ghost" id="pPromote" type="button" hidden>Laklak yap</button>
+      <span class="share" id="pShare"></span>
+      <button class="btn ghost" id="pBack" type="button" title="Bu sözü duvarına geri koyar" hidden>Geri getir</button>
+      <button class="link" id="pEdit" type="button" hidden>Düzenle</button>
+    </div>
+    <form class="edit" id="editForm" hidden>
+      <label for="eOrigin">Çıkış hikâyesi</label>
+      <textarea id="eOrigin" rows="3" maxlength="400"></textarea>
+      <label for="eLink">Çıkış videosu bağlantısı</label>
+      <input id="eLink" type="url" inputmode="url" maxlength="500" placeholder="https://">
+      <div id="eFileRow">
+        <label for="eFile">Görsel ya da video yükle (en çok 32 MB)</label>
+        <input id="eFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm">
+      </div>
+      <div class="row">
+        <button class="btn" id="eSave" type="submit">Kaydet</button>
+        <button class="link" id="eDel" type="button">Laklağı sil</button>
+      </div>
+    </form>
+    <h3 id="pCommentsH">Yorumlar <span id="pCount"></span></h3>
+    <form class="composer" id="pForm">
+      <label class="sr" for="draft">Yorumun</label>
+      <textarea id="draft" rows="2" maxlength="280" placeholder="Yorum yaz. Kısa ve vurucuysa laklak adayı olur."></textarea>
+      <div class="row">
+        <span class="dh" id="draftHint"></span>
+        <button class="btn" id="send" type="submit">Gönder</button>
+      </div>
+    </form>
+    <p class="note" id="pNote">48 karakteri geçmeyen yorumlara LAK verilir. 3 LAK alan söz laklak olur.</p>
+    <ul class="clist" id="pList"></ul>
+  </aside>
+  <aside class="panel" id="index" aria-label="Tüm laklaklar" hidden>
+    <div class="p-head">
+      <h2 class="ix-head">Tüm laklaklar <span id="ixN"></span></h2>
+      <button class="x" id="ixClose" type="button" aria-label="Kapat">×</button>
+    </div>
+    <label class="sr" for="ixQ">Söz ara</label>
+    <input id="ixQ" type="search" autocomplete="off" placeholder="Söz ara">
+    <p class="note" id="ixNote"></p>
+    <p class="note" id="ixGone" hidden><span id="ixGoneN"></span> <button class="link" id="ixBack" type="button">Hepsini geri getir</button></p>
+    <ul class="ix" id="ixList"></ul>
+  </aside>
+</main>
+
+<style>
+.foot{flex:none;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:6px 16px 7px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+.foot p{margin:0}
+@media (max-width:760px){.foot{padding:6px 12px 7px}.foot .wide{display:none}}
+</style>
+<style>
+/* Time: the river of all sayings over the archive's calendar, with the playhead. */
+.time{flex:none;display:flex;align-items:stretch;gap:10px;padding:8px 16px 4px;border-top:1px solid var(--line)}
+.play{flex:none;width:46px;display:grid;place-items:center;border:2px solid var(--lak);border-radius:4px;background:transparent;color:var(--lak);cursor:pointer}
+.play[aria-pressed="true"]{background:var(--lak);color:var(--ink)}
+.play svg{display:block;fill:currentColor}
+.strip{position:relative;flex:1;min-width:0;height:58px;cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:4px}
+.years{position:absolute;left:0;right:0;top:0;height:17px;color:var(--mute);font:600 12px/17px var(--display);letter-spacing:.08em;pointer-events:none}
+.years span{position:absolute;top:0;padding-left:5px;border-left:1px solid var(--mute)}
+#river{position:absolute;left:0;top:19px;width:100%;height:39px;display:block;border-radius:3px}
+.head{position:absolute;left:0;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--paper);pointer-events:none}
+.head span{position:absolute;left:2px;top:0;padding:0 7px;background:var(--paper);color:var(--ink);font:700 13px/17px var(--display);letter-spacing:.06em;white-space:nowrap}
+.head.flip span{left:auto;right:2px}
+@media (max-width:760px){.time{gap:8px;padding:6px 12px 2px}.play{width:40px}.strip{height:52px}#river{height:33px}}
+</style>
+<div class="time">
+  <button class="play" id="playBtn" type="button" aria-pressed="true" aria-label="Zamanı durdur" title="Zamanı durdur ya da oynat">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path id="playIco" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>
+  </button>
+  <div class="strip" id="strip" role="slider" tabindex="0" aria-label="Zaman. Sürükle ya da ok tuşlarıyla gez." title="Zaman: sürükle, tıkla ya da ok tuşlarıyla gez" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0">
+    <div class="years" id="years"></div>
+    <canvas id="river"></canvas>
+    <div class="head" id="head"><span id="date"></span></div>
+  </div>
+</div>
+<footer class="foot">
+  <p>Tıkla: patlat · Basılı tut: şişir<span class="wide"> · Boyut: kendi dönemindeki beğeni · Yükseliş ve sönüş: model</span><span id="hintGone"></span></p>
+  <p id="status" role="status"></p>
+</footer>
+
+<script type="application/json" id="seed">{"v":3,"L":[["biz-hic-karin-kasi-sevemeyecek-miyiz","BİZ HİÇ KARIN KASI SEVEMEYECEK MİYİZ",[["i","Bhb0lMshBW_",1523459472,"v",14]]],["hakemden-ozur-dilemiyorum-ama-kusura-bakmasin","HAKEMDEN ÖZÜR DİLEMİYORUM AMA KUSURA BAKMASIN",[["i","BheEwuLh7PM",1523535064,"v",11]]],["okula-gitmeden-olur-mu-sucuk","OKULA GİTMEDEN OLUR MU SUCUK",[["i","BheN9WUBe8N",1523539886,"v",48]]],["durum-cok-ciddi","DURUM ÇOK CİDDİ",[["i","BheY_BsB7jN",1523545667,"i",7]]],["istanbulda-kadin-kalmazdi","İSTANBULDA KADIN KALMAZDI",[["i","BhgIyR4Bg_T",1523604283,"i",10]]],["shakespeare-in-asli-seyh-pir-dir","SHAKESPEARE'İN ASLI ŞEYH PİR'DİR",[["i","BhgyyHVhAdy",1523626302,"i",17]]],["hagi-yuz-tane-vurdu-bisey-yok-biz-bir-kere-vurduk-auuv","HAGİ YÜZ TANE VURDU BİŞEY YOK BİZ BİR KERE VURDUK AUUV",[["i","Bhg0Ta1BPXG",1523627099,"v",15]]],["as-bayraklari-as-as","AS BAYRAKLARI AS AS",[["i","BhiuyB6hh0I",1523691313,"i",14]]],["biz-bitti-demeden-bitmez","BİZ BİTTİ DEMEDEN BİTMEZ",[["i","BhjBMD2B-To",1523700963,"v",15]]],["bakin-goruyorsunuz-elleri-cebinde","BAKIN GÖRÜYORSUNUZ ELLERİ CEBİNDE",[["i","BhljKWBBbHW",1523785884,"v",16]]],["otasasaltik-essnik-vorsun","OTASASALTIK ESSNİK VÖRSUN",[["i","BhljhXgBzww",1523786072,"v",13]]],["laylaylom-galiba-sana-gore-sevmeler","LAYLAYLOM GALİBA SANA GÖRE SEVMELER",[["i","BhoZFjwh9G5",1523881265,"v",19]]],["lanet-olsun-bu-hayat","LANET OLSUN BU HAYAT",[["i","Bhon6LpB4AH",1523889036,"v",33]]],["ali-nice","ALİ NİCE",[["i","BhosfRZB8h0",1523891437,"i",22]]],["kirdin-beni-god-damn-it-kirdin","KIRDIN BENİ GOD DAMN IT KIRDIN",[["i","BhpNzveh9or",1523908906,"v",78]]],["musluman-uyuma","MÜSLÜMAN UYUMA",[["i","BhqX6TOhZc5",1523947757,"v",24]]],["bilemiyorum-altan-bilemiyorum","BİLEMİYORUM ALTAN BİLEMİYORUM",[["i","BhqmZQshzTU",1523955351,"v",23]]],["kac-yasindasin-sen","KAÇ YAŞINDASIN SEN",[["i","BhquYgmBsrj",1523959539,"v",89],["i","B1babMbj92I",1566395432,"v",37]]],["inaf-men-inaf-inaf-inaf","İNAF MEN İNAF İNAF İNAF",[["i","BhrHOY1hUnT",1523972564,"v",34]]],["bogazici-mezunuyum-benden-yaprak-sarma-istiyor","BOĞAZİÇİ MEZUNUYUM BENDEN YAPRAK SARMA İSTİYOR",[["i","BhrP45OBUhm",1523977106,"i",21]]],["lanet-olsun-bu-tiger-woodsa","LANET OLSUN BU TİGER WOODSA",[["i","BhtFLwOhDqM",1524038602,"v",27]]],["arifin-manchestera-attigi-golu-ariyodum-nereye-geldim","ARİFİN MANCHESTERA ATTIĞI GOLÜ ARIYODUM NEREYE GELDİM",[["i","BhtgDDJhWYF",1524052687,"i",21]]],["binicem-ustune-vurucam-kirbaci","BİNİCEM ÜSTÜNE VURUCAM KIRBACI",[["i","BhttBbTByLp",1524059489,"v",19]]],["ray-malifalitiko","RAY MALİFALİTİKO",[["i","BhwFmr5BRcf",1524139486,"v",21]]],["kurban-kesmeyelim-de-birbirimizi-mi-keselim","KURBAN KESMEYELİM DE BİRBİRİMİZİ Mİ KESELİM",[["f","pfbid02npDE2y8xf7FRvpusPRzE4tNA4f9CMiXLQqbSrN5vj3ofeuikppJDBVyarkxZX9fdl",1524140280,"i",1]]],["aaa-benmisim","AAA BENMİŞİM",[["i","BhwNt9shI8d",1524143740,"i",28]]],["vur-dumana-gel-imana","VUR DUMANA GEL İMANA",[["i","BhydKc9hL9Y",1524218947,"i",27]]],["sarki-yapcam-derken-jazz-yapmis","ŞARKI YAPCAM DERKEN JAZZ YAPMIŞ",[["i","Bhy8QTJh34K",1524235247,"i",9]]],["twitter-yani-facebook-yani","TWİTTER YANİ FACEBOOK YANİ",[["i","Bh1LF13BR6u",1524310135,"v",25]]],["allahuekber-woohoo","ALLAHUEKBER WOOHOO",[["i","Bh1qufohVAA",1524326721,"v",23]]],["supermen-degilim-roketleri-havada-yakalayamam","SÜPERMEN DEĞİLİM ROKETLERİ HAVADA YAKALAYAMAM",[["i","Bh3re0EhJOR",1524394226,"i",19]]],["nereye-sicacaklar","NEREYE SIÇACAKLAR",[["i","Bh3sS_ChhXC",1524394653,"v",26]]],["iste-bunlar-hep-seks","İŞTE BUNLAR HEP SEKS",[["i","Bh4UsVXh33t",1524415832,"i",37]]],["cocuk-olmus-mu","ÇOCUK OLMUŞ MU",[["i","Bh6YUI-hiCp",1524484840,"v",35]]],["artiz-ne-arar-la-bazarda","ARTİZ NE ARAR LA BAZARDA",[["i","Bh6m6hIhDpT",1524492494,"v",28]]],["saatleri-biz-sabitledik","SAATLERİ BİZ SABİTLEDİK",[["i","Bh6ypCihxpx",1524498643,"i",13]]],["bir-tek-dilegim-var","BİR TEK DİLEĞİM VAR",[["i","Bh66vMDB2HY",1524502887,"v",21]]],["la-ibo","LA İBO",[["i","Bh8jfAmhKbE",1524557805,"v",33]]],["zeki-muren-de-bizi-gorecek-mi","ZEKİ MÜREN DE BİZİ GÖRECEK Mİ",[["i","Bh8_AIkhDRs",1524572232,"v",40]]],["cipetpet","ÇİPETPET",[["i","Bh9BVIuBhyk",1524573453,"v",29]]],["napcan","NAPCAN",[["i","Bh9JlAsBef1",1524577777,"i",15]]],["ekmek-icin-ekmeleddin","EKMEK İÇİN EKMELEDDİN",[["i","Bh_jMOhh0ds",1524658315,"i",18]]],["kirk-yapar","KIRK YAPAR",[["i","Bh_qQOUhK4m",1524662017,"v",37]]],["okuyom-ben-ya","OKUYOM BEN YA",[["i","Bh_2lgzhWnd",1524668483,"v",19]]],["fiskiyeyi-kim-kirdi","FIŞKIYEYİ KİM KIRDI",[["i","BiAQyLThh-0",1524682218,"i",23]]],["enistecimle-delirmeler","ENİŞTECİMLE DELİRMELER",[["i","BiBv10TBZsO",1524732056,"i",17]]],["don-bir-bak-istedim","DÖN BİR BAK İSTEDİM",[["i","BiEutXuBYMx",1524832125,"i",24],["i","B00m-95jA6v",1565093394,"i",26]]],["oglum-bak-git","OĞLUM BAK GİT",[["i","BiEu8k8BCwY",1524832250,"v",16]]],["o-zaman-dans","O ZAMAN DANS",[["i","BiE8gtCBxvT",1524839362,"i",23],["i","B1ETVcHjTbS",1565619963,"i",20]]],["bak-ne-oldu-simdi","BAK NE OLDU ŞİMDİ",[["i","BiHLELQBx5q",1524914101,"v",29]]],["cok-cahilsin-keske-olsen","ÇOK CAHİLSİN KEŞKE ÖLSEN",[["f","pfbid02Jq8YnvGTE5pbQZERJHC5LSBVnj521SWXCck39ybySMy6ihkJftZYjupqQ4KjtSuvl",1524920880,"i",2]]],["beyin-bedava","BEYİN BEDAVA",[["i","BiKEfe8h2ag",1525011318,"v",33],["i","B_se0aIDfMA",1588442997,"v",28]]],["tulaaaaay","TÜLAAAAAY",[["i","BiKZOOqhCbI",1525022187,"v",20]]],["youtuber-midir-nedir","YOUTUBER MIDIR NEDİR",[["i","BiMapdLhL-U",1525090043,"v",39]]],["memintolar-da-tombiktoymus","MEMİNTOLAR DA TOMBİKTOYMUŞ",[["i","BiPVBK-BCor",1525187755,"i",27]]],["yakariz-bu-gezegeni-yakariz","YAKARIZ BU GEZEGENİ YAKARIZ",[["i","BiRRNP6B7x1",1525252865,"v",16]]],["benim-adim-cafer","BENİM ADIM CAFER",[["i","BiRk4NThB75",1525263179,"v",49]]],["van-tu-tri-forro","VAN TU TRİ FORRO",[["i","BiTi2tThErZ",1525329227,"v",21]]],["aceydim-kollerimi-getme-deyeydim","ACEYDİM KOLLERİMİ GETME DEYEYDİM",[["i","BiT5vu_hn5C",1525341228,"v",19]]],["kan-benim-damar-benim","KAN BENİM DAMAR BENİM",[["i","BiW3ig1BGYd",1525440735,"v",38]]],["bu-da-mi-gol-degil","BU DA MI GOL DEĞİL",[["i","BiXJQdGhfhZ",1525450024,"v",25]]],["bunlar-zam-degil-guncelleme","BUNLAR ZAM DEĞİL GÜNCELLEME",[["i","BiZGhGkh1LD",1525515696,"i",17]]],["ceddin-deden-selfien-baban","CEDDİN DEDEN SELFİEN BABAN",[["f","pfbid0Mv1yrsnMVGg6MFEvrgNToN5qsJtYbDpgsuCXJaEusjVSm5UwfNBBjzVcPDd4ma2Gl",1525528800,"i",2]]],["barbara-herhalde","BARBARA HERHALDE",[["i","BiZh2gcBkrj",1525530028,"v",29]]],["sen-askerde-cok-dayak-yersin","SEN ASKERDE ÇOK DAYAK YERSİN",[["i","BibtBG2BVa_",1525602990,"v",45]]],["kalk-kiz-sogan-dogra","KALK KIZ SOĞAN DOĞRA",[["i","BicMRlthlbk",1525619378,"v",29]]],["iki-sifir-diyorum","İKİ SIFIR DİYORUM",[["i","BieO1XaBscW",1525687829,"v",69]]],["bellek-read-olamadi","BELLEK READ OLAMADI",[["i","BiefYaeBnxx",1525696505,"i",23]]],["herkesin-bir-popisi-var","HERKESİN BİR POPİSİ VAR",[["i","Bigxs1bB5u5",1525773218,"v",26]]],["vucudum-atti","VÜCUDUM ATTI",[["i","BihHmUehcaR",1525784699,"v",31]]],["anlayamazsiniz","ANLAYAMAZSINIZ",[["i","Bij0k92ByRa",1525875390,"v",32],["i","B1npleDjaDj",1566806034,"v",22]]],["yapisal-olarak-parcalaniyorum","YAPISAL OLARAK PARÇALANIYORUM",[["i","Bij8vruhokN",1525879672,"i",22]]],["what-can-i-do-sometimes","WHAT CAN I DO SOMETIMES",[["i","Bil7dWYhhO6",1525946106,"v",45]]],["sabri-bey-napiyorsunuz","SABRİ BEY NAPIYORSUNUZ",[["i","BimVa3OhTfs",1525959717,"v",39]]],["iyi-foxluyorsunuz","İYİ FOXLUYORSUNUZ",[["i","Bios_pYh9UK",1526039186,"v",1210]]],["dedeye-sahip-cikalim","DEDEYE SAHİP ÇIKALIM",[["i","BiotV5ahuiU",1526039368,"v",1040]]],["bana-yirmih-atma","BANA YIRMIH ATMA",[["i","Biq7iJeBXJ9",1526113918,"v",1157]]],["laiklik-elden-gidiyeah","LAİKLİK ELDEN GİDİYEAH",[["i","Birr6eUB_tC",1526139283,"v",1092]]],["azindan-mi-opmus","AZINDAN MI ÖPMÜŞ",[["i","BituLwlh9yO",1526207582,"i",1821]]],["kedi-canini-senin","KEDİ CANINI SENİN",[["i","BiwNg4Xh0n8",1526291117,"v",844]]],["darari-darari","DARARİ DARARİ",[["i","Biww9ezBH8i",1526309701,"v",1294]]],["saksi-degilim-ben","SAKSI DEĞİLİM BEN",[["i","Biy6OoXhoQ0",1526381669,"v",575]]],["idare-edemem-anne","İDARE EDEMEM ANNE",[["i","BizOqW6hwq3",1526392382,"v",2182]]],["anam-costu-lan-bunlar","ANAM COŞTU LAN BUNLAR",[["i","Bi1iNWohw51",1526469739,"v",1378],["i","B2EoiBID3lV",1567778560,"v",24]]],["ne-dedin-sen","NE DEDİN SEN",[["i","Bi4JZlABBc_",1526557395,"v",1152]]],["icerde-misin","İÇERDE MİSİN",[["f","pfbid0z1aMfFh4B6pLWPhw5xjomQPLJEeBBmFfVUmRXxegiTJ5NPuDueo9QQMoJGHz2oa1l",1526558400,"i",3]]],["serkan-is-my-girl","SERKAN IS MY GIRL",[["i","Bi6vSdWBNC9",1526644369,"v",122]]],["tut-sunun-ucunu-doseyelim-abi","TUT ŞUNUN UCUNU DÖŞEYELİM ABİ",[["i","Bi9gpEmhdcl",1526737353,"v",609]]],["ucgen-biciminde-birbirimize-takicaz","ÜÇGEN BİÇİMİNDE BİRBİRİMİZE TAKICAZ",[["i","BjABI_5BY6E",1526821500,"v",1697]]],["ve-sunumsuz-yakalanmam","VE SUNUMSUZ YAKALANMAM",[["i","BjCyKx5B81X",1526914314,"i",1459]]],["tukur-ulan-babanin-suratina","TÜKÜR ULAN BABANIN SURATINA",[["i","BjFbQgzhGsc",1527002966,"v",1052]]],["opusurken-dislerimiz-fircalandi","ÖPÜŞÜRKEN DİŞLERİMİZ FIRÇALANDI",[["i","BjH1ZHlhLuv",1527083776,"i",1000]]],["cunku-esegin-zikinden-dolayi","ÇÜNKÜ EŞEĞİN ZİKİNDEN DOLAYI",[["i","BjJ8RkgB_yK",1527154493,"i",998]]],["guzel-ama-ingilicce","GÜZEL AMA İNGİLİÇÇE",[["i","BjKZS3xh-00",1527169708,"v",1068],["i","B_vCCL3jTGb",1588528569,"v",41]]],["kim-gotumu-elledi-benim","KİM GÖTÜMÜ ELLEDİ BENİM",[["i","BjKj3FJById",1527175248,"v",915]]],["filiz-seviselimmi","FİLİZ SEVİŞELİMMİ",[["i","BjMeH4ehuX5",1527239349,"i",1285]]],["haberim-yokmus-gibi-cek","HABERİM YOKMUŞ GİBİ ÇEK",[["i","BjNSnprBUkp",1527266872,"v",1288]]],["simdi-amerika-dusunsun","ŞİMDİ AMERİKA DÜŞÜNSÜN",[["i","BjO728FhLHh",1527322047,"i",980]]],["beyle","BEYLE",[["i","BjPwUZeBhAc",1527349552,"i",1026],["i","B2WqnEKj8BH",1568383629,"i",39]]],["ac-kapa-ac-kapa","AÇ KAPA AÇ KAPA",[["i","BjUTmWKhbpo",1527502267,"v",1373]]],["arkadaslar-bu-bir-virus-olabilir-mi","ARKADAŞLAR BU BİR VİRÜS OLABİLİR Mİ",[["i","BjXOrUHBbGw",1527600349,"i",1413]]],["beni-beni-bihterini","BENİ BENİ BİHTERİNİ",[["i","BjZrecfhMy6",1527682557,"v",1397],["i","B08VzXPDhBv",1565352821,"v",29]]],["ay-ben-olamam","AY BEN OLAMAM",[["i","Bjb4_bnhgRl",1527756752,"i",1123]]],["ev-le-ne-cem","EV LE NE CEM",[["i","BjcY-9ghLrF",1527773525,"v",45]]],["vermicem-vermicem","VERMİCEM VERMİCEM",[["i","BjfELBZBObx",1527863277,"v",1029]]],["yok-artik-lebron-james","YOK ARTIK LEBRON JAMES",[["i","Bjhj7IAhcOs",1527947033,"v",799]]],["hayvan-gibi-calistim","HAYVAN GİBİ ÇALIŞTIM",[["i","BjjvdXMBB7q",1528020190,"v",1043]]],["fak-dedi","FAK DEDİ",[["i","Bjmhs8CBhIB",1528113640,"v",1315]]],["onu-benimlen-gari-bilir","ONU BENİMLEN GARI BİLİR",[["i","Bjo6OTuByPY",1528193606,"v",970]]],["sevgilim-galiba-ayak-feministi","SEVGİLİM GALİBA AYAK FEMİNİSTİ",[["i","Bjrwt1VhG0Y",1528289284,"i",1249]]],["bi-cisim-yaklasiyor","Bİ CİSİM YAKLAŞIYOR",[["i","Bjrw-mgBb1K",1528289422,"v",1272]]],["aslala-bislas-bebegim","ASLALA BİSLAS BEBEĞİM",[["i","Bjw8x_Sh-Hl",1528463382,"i",741]]],["ben-zenciyim-oglum","BEN ZENCİYİM OĞLUM",[["i","Bjzlm--BVQH",1528551896,"i",1411]]],["what-kind-of-holding-abi","WHAT KIND OF HOLDING ABİ",[["i","Bj2XuFRBk-C",1528645278,"v",59]]],["kenan-komutanim","KENAN KOMUTANIM",[["i","Bj4utCmhoVQ",1528724437,"v",96]]],["ne-zaferinden-bahsediyorsun","NE ZAFERİNDEN BAHSEDİYORSUN",[["i","Bj45xEWhgoe",1528730237,"v",36]]],["dedim-dedi","DEDİM DEDİ",[["i","Bj7VuiohDxL",1528812005,"v",58]]],["civik-mudurum-afedersin","CIVIK MÜDÜRÜM AFEDERSİN",[["i","Bj95ok5ggvR",1528897940,"v",40]]],["dunya-duzdur-adaleti-yoktur","DÜNYA DÜZDÜR ADALETİ YOKTUR",[["i","BkAs5g1BDU8",1528991926,"v",77]]],["kac-para-ulen-flut","KAÇ PARA ULEN FLÜT",[["i","BkCxKBGBgwT",1529061267,"v",38]]],["her-seye-ragmen-guluyorum","HER ŞEYE RAĞMEN GÜLÜYORUM",[["i","BkCx4rUBcWj",1529061649,"i",31]]],["anani-al-da-git","ANANI AL DA GİT",[["i","BkIRZegh-of",1529245943,"v",86]]],["iktidarin-feristahi-sasacak","İKTİDARIN FERİŞTAHI ŞAŞACAK",[["i","BkKtzu4hdI1",1529327947,"v",45]]],["yine-mi-bamya","YİNE Mİ BAMYA",[["i","BkNM0Aoh70f",1529411311,"v",39]]],["alekta-movik-movik","ALEKTA MOVİK MOVİK",[["i","BkNbgY-BgDC",1529419015,"i",34]]],["al-kirdin-kirdin","AL KIRDIN KIRDIN",[["i","BkP8TdfBhQF",1529503319,"v",36],["i","B2OrLnVjiDy",1568115493,"v",37]]],["bak-ne-dedi-ben-demedim","BAK NE DEDİ BEN DEMEDİM",[["i","BkSSpXGhbrN",1529582142,"v",56]]],["kana-kirmizi-rengini-veren-madde","KANA KIRMIZI RENGİNİ VEREN MADDE",[["i","BkU0tHShRu6",1529667107,"v",54]]],["alayinizi-selamliyorum","ALAYINIZI SELAMLIYORUM",[["i","BkVByY2BNUx",1529673966,"v",64]]],["nasa-da-kimmis","NASA DA KİMMİŞ",[["i","BkX4aO5BRr1",1529769713,"i",41]]],["belki-surada-kucuk-mutlu-bir-agac-vardir","BELKİ ŞURADA KÜÇÜK MUTLU BİR AĞAÇ VARDIR",[["i","BkctYuXBNZa",1529931706,"i",39]]],["yendik-mi-lan","YENDİK Mİ LAN",[["i","Bkc38D3hYPO",1529937238,"i",39]]],["bu-iste-bir-terslik-var","BU İŞTE BİR TERSLİK VAR",[["i","BkfHLaKBmUt",1530012337,"i",23]]],["piston-asagi-indi","PİSTON AŞAĞI İNDİ",[["i","Bkh3SfRB2gb",1530104670,"v",67]]],["beyler-bakin-bunun-adi-top","BEYLER BAKIN BUNUN ADI TOP",[["i","BkiDG_qhNve",1530110867,"i",44]]],["anadin-mi","ANADIN MI",[["i","BkkLSQ5Blzu",1530182262,"v",59]]],["dingiltere","DİNGİLTERE",[["i","Bkm5AyCBkJn",1530273345,"i",43]]],["skib-birakti","SKİB BIRAKTI",[["i","Bkpj01IhaJr",1530362901,"i",44]]],["benim-adim-name","BENİM ADIM NAME",[["i","BkuN7eoBSQS",1530519193,"v",87]]],["op-op-op-op","ÖP ÖP ÖP ÖP",[["i","BkupPLNh4Fh",1530533510,"i",20]]],["fizigim-bozulur-diye-cocuk-istemiyorum","FİZİĞİM BOZULUR DİYE ÇOCUK İSTEMİYORUM",[["i","Bkw47EJhdXh",1530608843,"i",49]]],["bizim-ablalar-da-burada","BİZİM ABLALAR DA BURADA",[["i","Bkw8T4GBEuT",1530610619,"v",56]]],["yarani-bulduk-yaran-burda","YARANI BULDUK YARAN BURDA",[["i","BkztbwlBgNc",1530703482,"v",135]]],["sen-bana-pic-demisin","SEN BANA PİC DEMİŞİN",[["i","Bk2aIulBSb_",1530794028,"i",170]]],["bir-sayinin-sifirla-carpimi-bir-eder","BİR SAYININ SIFIRLA ÇARPIMI BİR EDER",[["i","Bk2nd1KBOA8",1530801017,"v",82]]],["aganigi-naganigi","AGANİGİ NAGANİGİ",[["i","Bk25xM9B2m4",1530810613,"v",89]]],["hic-bizimkini-yediniz-mi","HİÇ BİZİMKİNİ YEDİNİZ Mİ",[["i","Bk5EuuVhHzb",1530883469,"i",31]]],["gulucuge-odaklan","GÜLÜCÜĞE ODAKLAN",[["i","Bk5I5uvBCdu",1530885656,"i",47]]],["kek-canlari-istedi","KEK CANLARI İSTEDİ",[["i","Bk7N7_ZhGHn",1530955405,"i",77]]],["sescilerimiz-birazcik-sicti","SESÇİLERİMİZ BİRAZCIK SIÇTI",[["i","BlFs9O0hW_y",1531307212,"v",84]]],["cakar-cakmaz-cakan-cakmak","ÇAKAR ÇAKMAZ ÇAKAN ÇAKMAK",[["i","BlIgUS8h33T",1531401249,"v",72]]],["neden-boyle-dusuncelisin-guzel-kiz","NEDEN BÖYLE DÜŞÜNCELİSİN GÜZEL KIZ",[["i","BlK5CCWBXuV",1531481315,"i",92]]],["ne-vereyim-abime","NE VEREYİM ABİME",[["i","BlLA39zhGba",1531485427,"v",76]]],["ne-diyem-mahmut-mu-diyem","NE DİYEM MAHMUT MU DİYEM",[["i","BlNqtB5h5R9",1531574466,"v",74]]],["sana-puanim-dokuz-kanka","SANA PUANIM DOKUZ KANKA",[["i","BlQVBDDB-Ca",1531663759,"v",39]]],["2-5-milyar-maas-benim-mazotuma-yetmez","2.5 MİLYAR MAAŞ BENİM MAZOTUMA YETMEZ",[["i","BlS1I2wB1TE",1531747709,"v",58]]],["magdurum-da-magdurum","MAĞDURUM DA MAĞDURUM",[["i","BlS1R9KBwlM",1531747784,"v",34]]],["tisikkirlir-sipirmin","TİŞİKKİRLİR SİPİRMİN",[["i","BlVQiKdhw2L",1531829181,"i",64]]],["hadi-ikileyin","HADİ İKİLEYİN",[["i","BlYGI2Zh8bd",1531924394,"v",60]]],["hayvan-gibi-siyapiyosunuz-yav","HAYVAN GİBİ ŞIYAPIYOSUNUZ YAV",[["i","BlahIcnhmMH",1532005656,"v",55],["i","B1TeUBTD9_B",1566129035,"v",21]]],["adnan-skisenses","ADNAN SKİŞENSES",[["i","BldVjAHhuQE",1532100245,"v",59]]],["al-beni-lan","AL BENİ LAN",[["i","Blfn65Chhy8",1532176987,"v",56]]],["ben-bilemenko","BEN BİLEMENKO",[["i","BllNfPkh8aS",1532364455,"i",39]]],["ne-koydun-lan-kafana","NE KOYDUN LAN KAFANA",[["i","BlnYsLYhRjW",1532437437,"v",42]]],["ama-iyi-yedik","AMA İYİ YEDİK",[["i","B0V2oiijFux",1564061411,"i",43]]],["dusunemedi","DÜŞÜNEMEDİ",[["i","B0fsu74jHN_",1564391765,"i",24]]],["herkesin-hayatina-kimse-karisamaz","HERKESİN HAYATINA KİMSE KARIŞAMAZ",[["i","B0qA1k7Dqwt",1564737849,"v",34]]],["cukubik","ÇÜKÜBİK",[["i","B0vWRPMjMTL",1564916858,"i",17]]],["alemin-hizli-delikanlisi","ALEMİN HIZLI DELİKANLISI",[["i","B1geGXNj1PL",1566565131,"v",24]]],["bak-surdan-siktir-git","BAK ŞURDAN SİKTİR GİT",[["i","B1--cj6j0Vk",1567588723,"i",36]]],["savunmadim","SAVUNMADIM",[["i","B_QCwogjiOH",1587488762,"v",44]]],["bana-var-dendi","BANA VAR DENDİ",[["i","B_Sl1lTjl8T",1587574262,"v",36]]],["gunes-gidiyor","GÜNEŞ GİDİYOR",[["i","B_Va5WcD6w8",1587669189,"v",34]]],["o-senin-yengen","O SENİN YENGEN",[["i","B_adfuPDjC_",1587838324,"v",52]]],["alirim-dedim-mi-alirim","ALIRIM DEDİM Mİ ALIRIM",[["i","B_dCIiIjTaz",1587924642,"v",40]]],["bi-kafasi-var-ooo","Bİ KAFASI VAR OOO",[["i","B_fn_K1DBwr",1588011597,"v",44]]],["senin-kocanin-evi-yok","SENİN KOCANIN EVİ YOK",[["i","B_iLNOhjqUQ",1588097171,"v",28]]],["sabaha-kadar-burdayiz-bugun","SABAHA KADAR BURDAYIZ BUGÜN",[["i","B_iMZKbjwFG",1588097793,"v",30]]],["bana-hicbir-sey-olmaz","BANA HİÇBİR ŞEY OLMAZ",[["i","B_kMYGbjFgx",1588164893,"v",22]]],["bebeyim-sen-her-seyi-boyle-soracak-misin","BEBEYİM SEN HER ŞEYİ BÖYLE SORACAK MISIN?",[["i","B_k3JvxjHKC",1588187320,"i",38]]],["mokali-mokali","MOKALİ MOKALİ",[["i","B_nUjm3jPUP",1588269845,"v",32]]],["evde-canim-sikiliyo","EVDE CANIM SIKILIYO",[["i","B_pW-1djOdd",1588338225,"v",25]]],["aha-dayiya-sor","AHA DAYIYA SOR",[["i","B_p3mUljCOP",1588355326,"v",32]]],["kader-olarak","KADER OLARAK",[["i","B_sBed2jmT1",1588427613,"v",31]]],["olamaz-olamaz","OLAMAZ OLAMAZ",[["i","B_xnr-XD0-0",1588615419,"v",38]]],["basaramadik-abi","BAŞARAMADIK ABİ",[["i","B_2vgHPj5rB",1588787288,"v",28]]],["acilin-da-allah-gorsun-su-halimi","AÇILIN DA ALLAH GÖRSÜN ŞU HALİMİ",[["i","B_5XcJojttS",1588875336,"i",47]]],["kafayi-yemiske","KAFAYI YEMİŞKE",[["i","B_5XynMjiGA",1588875520,"i",22]]],["boru-mu-bu","BORU MU BU",[["i","B_78D3kjeNx",1588961645,"v",31]]],["boyle-bir-sey-olabilir-mi-ya","BÖYLE BİR ŞEY OLABİLİR Mİ YA",[["i","B_-jkVkDfmJ",1589049467,"i",30]]],["doktor-bu-ne","DOKTOR BU NE",[["i","CADmR6djyUT",1589218661,"v",40]]]],"C":[]}</script>
+<script>
+(function () {
+'use strict';
+
+/* ───────────── 1. Archive ─────────────
+   The sayings and comments gathered from Laklak's own Instagram and Facebook pages travel with the page.
+   The shared store only holds what happens on the wall: new comments, new sayings, edits, removals.
+   L: [id, text, [[source, post, unix time, 'v' video | 'i' image, likes], …], origin story?]
+   C: [id, parent id, text, unix time, source] */
+const SEED = (function () { try { return JSON.parse($('seed').textContent); } catch (e) { return { L: [], C: [] }; } })();
+function $(id) { return document.getElementById(id); }
+
+/* ───────────── 2. Constants and helpers ───────────── */
+const HALF = 48 * 3600e3;          // heat half-life: two days
+const W_COMMENT = 1.5, W_LAK = 3, W_LAK_PARENT = 1, HEAT_CAP = 10;
+const PROMOTE = 3;                 // LAKs that turn a candidate into a laklak
+const SHORT = 48;                  // longest comment that can become a candidate
+const A_MIN = 6200, GUT = 4, PAD = 0.9;
+// The wall holds as many sayings as can keep readable text; of those alive at a moment, the strongest are on it.
+const A_CELL = 11500, K_MIN = 40, K_MAX = 72;
+// Life. A saying is born when it was posted, rises fast, stays on top for a while, fades slowly and drops off the wall.
+// Time is the archive's own calendar, played at SPEED days a second. A saying lives in real days. Where the page fell silent for
+// long, the first LINGER days after the last post play as they were and the rest of the silence races by in GAP days: whatever
+// was still alive fades out on the way, and the wall stands empty until the next saying is born.
+const GAP = 4, LINGER = 14, SPEED = 0.4, TAIL = 21;
+const EDGE = 1.2;                  // the lead a challenger needs to take the top
+// Room. Every saying on the wall keeps a floor it can be read in: ROOM of the wall is shared out that way, and a floor is never
+// under A_UNIT px² for a short saying. What is left goes by strength, in two parts. TOP of it goes to whoever is at the very top
+// (minds and feeds have room for little, and what leads takes most of it); the rest follows each saying's own strength, so an
+// ordinary saying is also seen to swell and to shrink. A lone leader of a quiet time is kept from taking the whole wall (GA, peak).
+const ROOM = 0.45, TOP = 0.5, A_UNIT = 3400, GA = 7;
+const peakCap = n => clamp(n / 2.5, 2, 26);
+const S_MIN = 0.03, PRIME = 3;     // below this a saying has faded out; sayings in their prime come first when room is short
+const DEBUT = 4;                   // days a new saying is on the wall whatever its strength: every new phrase gets a brief look
+const HEAT_PULL = 0.35, PRESS_PULL = 0.9, W_NEW = 4;   // today's attention makes a saying bigger in its own days; one born on the wall starts warm
+const INK = '#0c0c0b', COAL = '#181713', PAPER = '#f3efe2';
+// Wall colours. Laklak yellow leads; the others share one lightness, so no tile outshouts another by colour alone.
+// Each has a lighter tone for swelling and a duller one for shrinking. The same ink reads on every tone
+// (at least 9:1 on the base, 7.5:1 on the dullest: `node build/palette.mjs check`).
+const PAL = [
+  { name: 'sarı', base: '#f6c81c', glow: '#ffe468', dull: '#d4a406' },
+  { name: 'turuncu', base: '#fea66a', glow: '#fec9a7', dull: '#e7945b' },
+  { name: 'pembe', base: '#fe99c7', glow: '#fec2db', dull: '#e689b3' },
+  { name: 'lila', base: '#cfaafe', glow: '#e0cafe', dull: '#bb98e6' },
+  { name: 'mavi', base: '#6dc9fe', glow: '#aadefe', dull: '#60b5e6' },
+  { name: 'yeşil', base: '#58df8f', glow: '#84f1ab', dull: '#4cc67d' }
+];
+const TONE = PAL.map(p => [p.base, p.glow, p.dull].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))));
+const SLOT = [0, 0, 1, 2, 3, 4, 5];              // yellow twice: it stays the wall's lead colour
+// A saying keeps its colour for everyone, on the wall and in its panel: the colour comes from its id
+// (FNV-1a; the starting value is the one that keeps every stretch of the archive's calendar mixed: of any 45 sayings born
+// one after another, 9 to 17 are yellow and at least 3 are of each other colour).
+function hueOf(id) { let h = 0xca387da4; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); } return SLOT[(h >>> 0) % SLOT.length]; }
+const FONT = '700 100px Khand, "Arial Narrow", "Roboto Condensed", Impact, sans-serif';
+
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const up = s => String(s).toLocaleUpperCase('tr-TR');
+const norm = (s, max) => String(s).replace(/\s+/g, ' ').trim().slice(0, max);
+const dec = ms => Math.pow(2, -Math.max(0, ms) / HALF);
+const isShort = t => t.length >= 2 && t.length <= SHORT;
+const TR = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'İ': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'Ç': 'c', 'Ğ': 'g', 'I': 'i', 'Ö': 'o', 'Ş': 's', 'Ü': 'u' };
+const slug = s => String(s).replace(/[çğıİöşüÇĞIÖŞÜ]/g, c => TR[c]).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'lak';
+const fold = s => String(s).replace(/[çğıİöşüÇĞIÖŞÜ]/g, c => TR[c]).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();   // for searching
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function setText(e, t) { if (e.textContent !== t) e.textContent = t; }
+function ago(t) {
+  if (!t) return '';
+  const s = (Date.now() - t) / 1000;
+  return s < 60 ? 'şimdi' : s < 3600 ? Math.floor(s / 60) + ' dk' : s < 86400 ? Math.floor(s / 3600) + ' sa' : Math.floor(s / 86400) + ' g';
+}
+const AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+// Archive dates read the same for everyone: the day it was in Türkiye (UTC+3 all year since 2016).
+function gun(ms) { const d = new Date(ms + 3 * 3600e3); return isFinite(d) ? d.getUTCDate() + ' ' + AYLAR[d.getUTCMonth()] + ' ' + d.getUTCFullYear() : ''; }
+const SRC = { i: 'Instagram', f: 'Facebook' };
+function srcUrl(e) { return e.s === 'f' ? 'https://www.facebook.com/laklak.co/posts/' + e.c : 'https://www.instagram.com/p/' + e.c + '/'; }
+// The post itself, shown by Instagram's own embed. Its script is fetched once, when first needed, and sizes the frame.
+// If Instagram does not answer, the line "Instagram'da aç" stays in the box and the card under it carries the link.
+document.documentElement.classList.add('site');      // one's own site: the panel is the saying and its post, nothing else
+let igLib = null;
+function igReady() { return igLib || (igLib = new Promise((ok, no) => { const s = document.createElement('script'); s.async = true; s.src = 'https://www.instagram.com/embed.js'; s.onload = ok; s.onerror = no; document.head.append(s); })); }
+function embedOf(e) {
+  if (e.s !== 'i') return null;
+  const box = el('div', 'embed'), q = el('blockquote', 'instagram-media'), a = el('a', '', "Instagram'da aç ↗");
+  a.href = srcUrl(e); a.target = '_blank'; a.rel = 'noopener noreferrer';
+  q.setAttribute('data-instgrm-permalink', srcUrl(e)); q.setAttribute('data-instgrm-version', '14');
+  q.append(a); box.append(q);
+  // Instagram's frame opens on the post's first picture, which is the saying itself in big letters: once the frame stands,
+  // the panel's own title would only say it a second time, so it steps back (it stays for screen readers).
+  const mo = new MutationObserver(() => { if (!box.querySelector('iframe')) return; mo.disconnect(); if (box.isConnected) $('pTitle').classList.add('sr'); });
+  mo.observe(box, { childList: true, subtree: true });
+  igReady().then(() => { const ig = window.instgrm; if (ig && ig.Embeds) ig.Embeds.process(); }).catch(() => {});
+  return box;
+}
+setTimeout(() => igReady().catch(() => {}), 1500);      // Instagram's script is ready before the first saying is opened
+// Shared data is untrusted: keep only the fields and shapes the page knows.
+function mkDoc(id, x) {
+  if (!x || typeof x.text !== 'string') return null;
+  const text = norm(x.text, 280); if (!text) return null;
+  const d = { id, k: x.k === 'laklak' ? 'laklak' : 'yorum', text, at: +x.at || 0 };
+  if (typeof x.p === 'string' && x.p) d.p = x.p;
+  if (typeof x.by === 'string' && x.by) d.by = x.by;
+  if (typeof x.origin === 'string' && x.origin.trim()) d.origin = x.origin.trim().slice(0, 400);
+  if (typeof x.link === 'string' && /^https:\/\/\S+$/.test(x.link)) d.link = x.link.slice(0, 500);
+  if (typeof x.asset === 'string' && /^[\w-]{8,64}$/.test(x.asset)) { d.asset = x.asset; d.mime = typeof x.mime === 'string' ? x.mime : ''; }
+  if (Array.isArray(x.src)) {
+    // Where the saying was posted: the origin picture or video lives there.
+    const a = [];
+    for (const e of x.src.slice(0, 6)) if (e && SRC[e.s] && typeof e.c === 'string' && /^[\w-]{5,90}$/.test(e.c)) a.push({ s: e.s, c: e.c, t: +e.t || 0, m: e.m === 'v' ? 'v' : 'i', l: Math.max(0, +e.l || 0) });
+    if (a.length) d.src = a;
+  }
+  if (SRC[x.s]) d.s = x.s;           // a comment brought over from that page
+  if (x.ex === true) d.ex = true;
+  if (+x.promoted) d.promoted = +x.promoted;
+  return d;
+}
+function rawOf(d, part) {
+  const o = {};
+  for (const k of ['k', 'text', 'at', 'p', 'by', 'origin', 'link', 'asset', 'mime', 'src', 's', 'ex', 'promoted']) if (d[k] != null) o[k] = d[k];
+  return Object.assign(o, part || {});
+}
+
+/* ───────────── 3. State ───────────── */
+const BUILTIN = new Map();
+for (const a of SEED.L || []) {
+  const src = (a[2] || []).map(e => ({ s: e[0], c: e[1], t: e[2], m: e[3], l: e[4] }));
+  let at = 0; for (const e of src) if (e.t && (!at || e.t < at)) at = e.t;
+  const d = mkDoc(a[0], { k: 'laklak', text: a[1], at: at * 1000, src, origin: a[3] }); if (d) BUILTIN.set(d.id, d);
+}
+for (const a of SEED.C || []) { const d = mkDoc(a[0], { k: 'yorum', p: a[1], text: a[2], at: a[3] * 1000, s: a[4] }); if (d) BUILTIN.set(d.id, d); }
+
+const S = {
+  docs: new Map(),                 // id -> document on screen
+  pulses: new Map(),               // viewer id -> { h: {lakId: [heat, at]}, v: {commentId: at} }
+  conn: 'connecting',              // 'connecting' | 'db' | 'local'
+  me: { id: null, canWrite: null, canEdit: false },
+  play: true, open: null
+};
+let DB = null, USER = null, ASSETS = null;
+let dbRaw = new Map(), dbPulses = new Map(), pulseLive = false;
+const localDocs = new Map(), localGone = new Set();
+let myPulse = { h: {}, v: {}, x: {} }, pulseDirty = false, pulseBusy = false, pulseTimer = 0;
+const pulseQueue = [];
+let kids = new Map(), lakN = new Map(), heat = new Map();
+const names = new Map(), viewed = new Set();
+let pendingOpen = null, booted = false, seq = 0;
+// Popping. A saying the viewer opens is consumed: it bursts, leaves their wall and stays away until they bring it back.
+// Each viewer consumes for themselves; nobody else's wall changes. myPulse.x keeps the ids (saved with the viewer's pulse and
+// mirrored in the browser); `popped` covers the moment before the pulse can be written.
+const popped = new Set(), bursts = [];
+const CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const POP_MS = 460, POP_OPEN = 320;
+let popTimer = 0, budAt = null;
+const pins = new Map();           // sayings kept on the wall for a moment whatever the date: one just added
+const isGone = id => popped.has(id) || !!myPulse.x[id];
+// On a narrow screen the panel lies over the wall. The wall waits there, so what a pop set off is still to be seen on return.
+const wideMq = window.matchMedia ? matchMedia('(min-width:900px)') : null;
+const covered = () => (!!S.open || ixOpen) && !(wideMq && wideMq.matches);
+function saveGone() { try { localStorage.setItem('laklak.x', JSON.stringify(Object.keys(myPulse.x))); } catch (e) {} }
+
+/* ───────────── 4. Wall engine: power diagram, relaxed every frame ─────────────
+   Each cell is the set of points closest to its site in power distance, clipped to the wall.
+   Sites drift to their cells' centroids and weights follow the area error, so areas track the targets. */
+const MAXV = 128;
+const bufA = new Float64Array(MAXV * 2), bufB = new Float64Array(MAXV * 2);
+const N = new Map();               // id -> node
+let arr = [];                      // nodes in draw order
+const V = { W: 0, H: 0, dpr: 1 };
+const M = { asc: 80, desc: 20, lh: 103 };
+const cv = $('cv'), ctx = cv.getContext('2d'), wall = $('wall');
+const mctx = document.createElement('canvas').getContext('2d');
+const C = { x: 0, y: 0 };
+
+function newNode(d) {
+  return {
+    id: d.id, c: hueOf(d.id), text: '', aday: false, level: 1, lv: 1, base: 1, heat: 0, dying: false, dyingAt: 0, born: 0, since: 0,
+    x: 0, y: 0, w: 0, tA: 0, area: 0, cx: 0, cy: 0, sgn: 1, n: 0, poly: new Float64Array(MAXV * 2),
+    in: 0, ip: new Float64Array(MAXV * 2), en: new Float64Array(MAXV * 3), x0: 0, y0: 0, x1: 0, y1: 0, icx: 0, icy: 0,
+    s: 0, edge: 1, ph: 0, press: 0, kick: 0, vb: 0, vp: 0, wgt: 1, share: 0,
+    lay: null, k: 0, kAt: 0, fs: 0, tx: 0, ty: 0
+  };
+}
+// Keep the side of the polygon where ax*x + ay*y <= b.
+function clipInto(src, n, dst, ax, ay, b) {
+  let m = 0, px = src[(n - 1) * 2], py = src[(n - 1) * 2 + 1], pd = ax * px + ay * py - b;
+  for (let i = 0; i < n; i++) {
+    const qx = src[i * 2], qy = src[i * 2 + 1], qd = ax * qx + ay * qy - b;
+    if (pd <= 0) {
+      if (qd <= 0) { dst[m * 2] = qx; dst[m * 2 + 1] = qy; m++; }
+      else { const t = pd / (pd - qd); dst[m * 2] = px + (qx - px) * t; dst[m * 2 + 1] = py + (qy - py) * t; m++; }
+    } else if (qd <= 0) {
+      const t = pd / (pd - qd); dst[m * 2] = px + (qx - px) * t; dst[m * 2 + 1] = py + (qy - py) * t; m++;
+      dst[m * 2] = qx; dst[m * 2 + 1] = qy; m++;
+    }
+    px = qx; py = qy; pd = qd;
+  }
+  return m;
+}
+function computeCells() {
+  const n = arr.length, W = V.W, H = V.H;
+  for (let i = 0; i < n; i++) {
+    const a = arr[i];
+    let src = bufA, dst = bufB, m = 4;
+    src[0] = 0; src[1] = 0; src[2] = W; src[3] = 0; src[4] = W; src[5] = H; src[6] = 0; src[7] = H;
+    const sx = a.x, sy = a.y, s2 = sx * sx + sy * sy - a.w;
+    for (let j = 0; j < n && m > 2; j++) {
+      if (j === i) continue;
+      const b = arr[j];
+      m = clipInto(src, m, dst, 2 * (b.x - sx), 2 * (b.y - sy), b.x * b.x + b.y * b.y - b.w - s2);
+      const t = src; src = dst; dst = t;
+    }
+    if (m < 3) { a.n = 0; a.area = 0; continue; }
+    let A = 0, cx = 0, cy = 0;
+    for (let k = 0; k < m; k++) {
+      const q = (k + 1) % m, x0 = src[k * 2], y0 = src[k * 2 + 1], x1 = src[q * 2], y1 = src[q * 2 + 1], cr = x0 * y1 - x1 * y0;
+      A += cr; cx += (x0 + x1) * cr; cy += (y0 + y1) * cr;
+      a.poly[k * 2] = x0; a.poly[k * 2 + 1] = y0;
+    }
+    A *= 0.5;
+    if (Math.abs(A) < 1e-6) { a.n = 0; a.area = 0; continue; }
+    a.n = m; a.area = Math.abs(A); a.sgn = A > 0 ? 1 : -1; a.cx = cx / (6 * A); a.cy = cy / (6 * A);
+  }
+}
+function relax() {
+  const n = arr.length; if (!n) return;
+  const lim = 0.35 * V.W * V.H / n;
+  let sum = 0;
+  for (let i = 0; i < n; i++) {
+    const a = arr[i];
+    if (a.area > 0) { a.x += (a.cx - a.x) * 0.5; a.y += (a.cy - a.y) * 0.5; }
+    let dw = (a.tA - a.area) * 0.3;
+    a.w += dw > lim ? lim : dw < -lim ? -lim : dw;
+    sum += a.w;
+  }
+  sum /= n;
+  for (let i = 0; i < n; i++) arr[i].w -= sum;
+}
+function layoutStep() { relax(); computeCells(); }
+// Shrink the cell by g on every side; also prepares edge normals for hit tests and text fitting.
+function inset(nd, g) {
+  const m0 = nd.n; nd.in = 0;
+  if (m0 < 3) return;
+  let src = bufA, dst = bufB, m = m0;
+  const p = nd.poly, s = nd.sgn;
+  for (let k = 0; k < m0 * 2; k++) src[k] = p[k];
+  for (let i = 0; i < m0 && m > 2; i++) {
+    const j = (i + 1) % m0, dx = p[j * 2] - p[i * 2], dy = p[j * 2 + 1] - p[i * 2 + 1], L = Math.hypot(dx, dy);
+    if (L < 1e-6) continue;
+    const nx = s * dy / L, ny = -s * dx / L;
+    m = clipInto(src, m, dst, nx, ny, nx * p[i * 2] + ny * p[i * 2 + 1] - g);
+    const t = src; src = dst; dst = t;
+  }
+  if (m < 3) return;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, A = 0, cx = 0, cy = 0;
+  for (let k = 0; k < m; k++) {
+    const q = (k + 1) % m, ax = src[k * 2], ay = src[k * 2 + 1], bx = src[q * 2], by = src[q * 2 + 1];
+    nd.ip[k * 2] = ax; nd.ip[k * 2 + 1] = ay;
+    const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, nx = s * dy / L, ny = -s * dx / L;
+    nd.en[k * 3] = nx; nd.en[k * 3 + 1] = ny; nd.en[k * 3 + 2] = nx * ax + ny * ay;
+    if (ax < x0) x0 = ax; if (ax > x1) x1 = ax; if (ay < y0) y0 = ay; if (ay > y1) y1 = ay;
+    const cr = ax * by - bx * ay; A += cr; cx += (ax + bx) * cr; cy += (ay + by) * cr;
+  }
+  if (Math.abs(A) < 1) return;
+  nd.in = m; nd.x0 = x0; nd.y0 = y0; nd.x1 = x1; nd.y1 = y1; nd.icx = cx / (3 * A); nd.icy = cy / (3 * A);
+}
+function insideNode(nd, x, y) {
+  const e = nd.en;
+  for (let i = 0; i < nd.in; i++) if (e[i * 3] * x + e[i * 3 + 1] * y > e[i * 3 + 2]) return false;
+  return nd.in >= 3;
+}
+function hit(x, y) { for (const nd of arr) if (insideNode(nd, x, y)) return nd; return null; }
+// How far a ray from (x, y) along (dx, dy) stays inside the inset cell, in units of the direction.
+function reach(nd, x, y, dx, dy) {
+  const e = nd.en; let s = Infinity;
+  for (let i = 0; i < nd.in; i++) {
+    const nx = e[i * 3], ny = e[i * 3 + 1], slack = e[i * 3 + 2] - (nx * x + ny * y);
+    if (slack < 0) return 0;
+    const v = nx * dx + ny * dy;
+    if (v > 1e-9) { const t = slack / v; if (t < s) s = t; }
+  }
+  return s === Infinity ? 0 : s;
+}
+// Largest box of half extents f*(hx, hy) inside the cell; nudges the centre toward the roomy side.
+function fitRect(nd, hx, hy) {
+  let best = 0, bx = C.x, by = C.y, x = C.x, y = C.y;
+  for (let it = 0; it < 6; it++) {
+    const f1 = reach(nd, x, y, hx, hy), f2 = reach(nd, x, y, -hx, hy), f3 = reach(nd, x, y, -hx, -hy), f4 = reach(nd, x, y, hx, -hy);
+    const f = Math.min(f1, f2, f3, f4);
+    if (f > best) { best = f; bx = x; by = y; }
+    x += 0.3 * hx * ((f1 - f) - (f2 - f) - (f3 - f) + (f4 - f));
+    y += 0.3 * hy * ((f1 - f) + (f2 - f) - (f3 - f) - (f4 - f));
+  }
+  C.x = bx; C.y = by;
+  return best;
+}
+
+/* ───────────── 5. Text ───────────── */
+function measureFonts() {
+  mctx.font = FONT;
+  const m = mctx.measureText('ÇŞĞİÖÜ');
+  M.asc = m.actualBoundingBoxAscent || 80; M.desc = m.actualBoundingBoxDescent || 20; M.lh = (M.asc + M.desc) * 1.03;
+  for (const nd of N.values()) nd.lay = null;
+}
+// For each line count, the split of the words that keeps the widest line shortest.
+function buildLay(text) {
+  mctx.font = FONT;
+  const words = text.split(' ').filter(Boolean), n = words.length;
+  const wid = (s, e) => mctx.measureText(words.slice(s, e).join(' ')).width;
+  const lays = [];
+  for (let k = 1; k <= Math.min(n, 5); k++) {
+    let best = null;
+    (function rec(start, left, cuts, mx) {
+      if (left === 1) { const m = Math.max(mx, wid(start, n)); if (!best || m < best.maxW) best = { maxW: m, cuts: cuts.concat([[start, n]]) }; return; }
+      for (let end = start + 1; end <= n - (left - 1); end++) {
+        const w = wid(start, end);
+        if (best && w >= best.maxW) break;
+        rec(end, left - 1, cuts.concat([[start, end]]), Math.max(mx, w));
+      }
+    })(0, k, [], 0);
+    if (best) lays.push({ k, maxW: best.maxW, h: (k - 1) * M.lh + M.asc + M.desc, lines: best.cuts.map(c => words.slice(c[0], c[1]).join(' ')) });
+  }
+  return lays.length ? lays : [{ k: 1, maxW: 100, h: M.asc + M.desc, lines: [text] }];
+}
+function fitAll() {
+  const now = performance.now();
+  for (const nd of arr) {
+    inset(nd, GUT / 2);
+    if (nd.in < 3) { nd.fs = 0; continue; }
+    if (!nd.lay) { nd.lay = buildLay(nd.text); nd.k = 0; }
+    const hold = nd.k && now - nd.kAt < 1000 ? 1.35 : 1.12;
+    let bestS = -1, bk = 1, bf = 0, bx = nd.icx, by = nd.icy;
+    for (const L of nd.lay) {
+      C.x = nd.icx; C.y = nd.icy;
+      const f = fitRect(nd, L.maxW / 200, L.h / 200), sc = L.k === nd.k ? f * hold : f;
+      if (sc > bestS) { bestS = sc; bk = L.k; bf = f; bx = C.x; by = C.y; }
+    }
+    const target = Math.min(170, bf * PAD);
+    nd.fs = (nd.k !== bk || target < nd.fs || !nd.fs) ? target : nd.fs + (target - nd.fs) * 0.18;
+    if (nd.k !== bk) { nd.k = bk; nd.kAt = now; }
+    nd.tx = bx; nd.ty = by;
+  }
+}
+
+/* ───────────── 6. Life: born, on top, fading, gone ───────────── */
+const pump = { id: null, t0: 0 };
+// T.now runs over the archive's calendar in played days. T.lives: saying -> its lives, one for each time it was posted.
+// T.marks ties played days to real time; T.quiet lists the long silences ({a, b}: the played stretch that races, {t0, t1}: its dates).
+const T = { now: 0, end: 1, home: 0, posts: 0, marks: [], years: [], gaps: [], quiet: [], lives: new Map() };
+let leadId = null, PH = 0, AGE = 0;
+const rnd = (id, seed) => { let h = seed >>> 0; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
+// Age in days -> 0..1. A quick rise, a long top that sags a little, a slow fade with a long tail:
+// attention gathers by imitation and wears off by saturation, and it wears off more slowly than it gathered.
+function lifeAt(u, r, p, f) {
+  if (u <= 0) return 0;
+  if (u < r) { const x = u / r; return x * x * (3 - 2 * x); }
+  if (u < r + p) return 1 - 0.15 * (u - r) / p;
+  return 0.85 / Math.pow(1 + (u - r - p) / f, 2);
+}
+// Every post of a saying is a life; a repost is a second, smaller one. How strong a life gets comes from the likes of that post
+// measured against the posts around it (the page's following changed a lot over time), plus a little for the talk under it.
+// How fast it rises and how long it lasts is this page's model: the archive has no day-by-day numbers.
+function buildLives() {
+  const posts = [];
+  for (const d of S.docs.values()) {
+    if (d.k !== 'laklak') continue;
+    if (d.src) { let first = Infinity; for (const e of d.src) if (e.t && e.t < first) first = e.t; for (const e of d.src) if (e.t) posts.push({ id: d.id, t: e.t, l: e.l, again: e.t !== first }); }
+    else { const t = Math.round((d.promoted || d.at || 0) / 1000); if (t) posts.push({ id: d.id, t, l: -1, again: false }); }      // born on the wall: no likes to go by
+  }
+  posts.sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
+  const liked = posts.filter(p => p.l >= 0);
+  liked.forEach((p, i) => { const w = liked.slice(Math.max(0, i - 8), i + 9).map(x => x.l).sort((a, b) => a - b); p.rel = p.l / Math.max(1, w[w.length >> 1]); });
+  const lives = new Map(), marks = [], years = [], gaps = [], quiet = [];
+  let tau = 0, yr = 0, home = 0;
+  posts.forEach((p, i) => {
+    if (i) {
+      const last = posts[i - 1].t, gap = (p.t - last) / 86400;
+      if (gap > LINGER + GAP) {
+        marks.push([tau + LINGER, (last + LINGER * 86400) * 1000]);
+        // The race starts slowly and speeds up: what is still alive is seen to fade, and the dead stretch after it goes by fast.
+        for (let j = 1; j < 8; j++) marks.push([tau + LINGER + GAP * j / 8, (last + (LINGER + (gap - LINGER) * Math.expm1(3 * j / 8) / Math.expm1(3)) * 86400) * 1000]);
+        gaps.push(tau + LINGER + GAP / 2); quiet.push({ a: tau + LINGER, b: tau + LINGER + GAP, t0: last * 1000, t1: p.t * 1000 });
+        tau += LINGER + GAP;
+      } else tau += gap;
+    }
+    marks.push([tau, p.t * 1000]); if (i === 44) home = tau;
+    const y = new Date(p.t * 1000 + 3 * 3600e3).getUTCFullYear(); if (y !== yr) { yr = y; years.push([tau, String(y)]); }
+    let a = lives.get(p.id); if (!a) lives.set(p.id, a = []);
+    const temper = rnd(p.id, 0x9e3779b9), talk = Math.min(0.5, 0.1 * (kids.get(p.id) || []).length);
+    const P = clamp(Math.pow(p.rel == null ? 1 : p.rel, 0.7), 0.4, 2.6) * (p.again ? 0.8 : 1) + talk;
+    a.push({ tau, t: p.t * 1000, P, r: temper < 0.35 ? 1 : temper < 0.72 ? 3 : temper < 0.93 ? 7 : 21,   // famous in a day, in a week, in a month
+      p: (p.again ? 8 : 14) * Math.sqrt(P) * (0.7 + 0.9 * rnd(p.id, 77)), f: 9 + 9 * rnd(p.id, 1234) });
+  });
+  T.lives = lives; T.marks = marks; T.years = years; T.gaps = gaps; T.quiet = quiet; T.posts = posts.length;
+  // The calendar runs on a little after the last post, but not past today.
+  T.end = marks.length ? marks[marks.length - 1][0] + clamp((Date.now() - marks[marks.length - 1][1]) / 864e5, 2, TAIL) : 1;
+  T.home = home;
+  realFor = -1;
+  if (T.now >= T.end) T.now = 0;
+}
+// The real moment a played moment stands for. Across a shortened silence the days race by.
+let realFor = -1, realMs = 0;
+const realAt = tau => { if (tau !== realFor) { realFor = tau; realMs = dateAt(tau); } return realMs; };
+function dateAt(tau) {
+  const m = T.marks; if (!m.length) return Date.now();
+  let lo = 0, hi = m.length - 1;
+  if (tau <= m[0][0]) return m[0][1];
+  if (tau >= m[hi][0]) return m[hi][1] + (tau - m[hi][0]) * 86400e3;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (m[mid][0] <= tau) lo = mid; else hi = mid; }
+  const span = m[hi][0] - m[lo][0];
+  return span > 0 ? m[lo][1] + (m[hi][1] - m[lo][1]) * (tau - m[lo][0]) / span : m[hi][1];
+}
+// How strong a saying's life is at a moment. PH tells where it stands: 1 just born, 0 on top, -1 all but faded; AGE is its age in days.
+function lifeOf(id, tau) {
+  const a = T.lives.get(id); PH = 0; if (!a) return 0;
+  const now = realAt(tau);
+  let m = 0;
+  for (const l of a) {
+    const u = (now - l.t) / 864e5; if (u <= 0) continue;
+    const v = l.P * lifeAt(u, l.r, l.p, l.f);
+    if (v > m) { m = v; AGE = u; PH = u < l.r ? 1 - u / l.r : u < l.r + l.p ? 0 : -Math.min(1, (u - l.r - l.p) / (2.5 * l.f)); }
+  }
+  return m > S_MIN ? m : 0;
+}
+// Today's attention: more than one passing look makes a saying bigger in its own days. It never carries a saying to another
+// day: the wall shows the day the calendar is on, and a silence stays silent whatever was touched today.
+function warm(id) { const h = heat.get(id) || 0; return h > 1 ? HEAT_PULL * Math.log1p(h - 1) : 0; }
+function stepPress(dt) {
+  const k = Math.exp(-dt / 2.2);
+  for (const nd of arr) { nd.press *= k; if (pump.id === nd.id) nd.press = Math.min(3, nd.press + dt * 1.7); }
+}
+function setTargets(dt) {
+  let live = 0, n = 0, best = null;
+  for (const nd of arr) {
+    if (nd.dying) continue;
+    live++;
+    if (nd.aday) continue;
+    const s0 = lifeOf(nd.id, T.now);
+    nd.ph = PH; nd.s = s0 + (s0 > 0 ? warm(nd.id) : 0) + PRESS_PULL * nd.press; n++;
+    if (!best || nd.s > best.s) best = nd;
+  }
+  // One on top. It keeps the top until a challenger is clearly stronger: a phrase that owns the moment is hard to push aside.
+  let cur = leadId ? N.get(leadId) : null;
+  if (cur && (cur.dying || cur.aday)) cur = null;
+  if (best && (!cur || best.s > EDGE * cur.s)) { cur = best; leadId = best.id; }
+  const ease = dt > 0 ? Math.min(1, dt * 3) : 1;
+  let max = 0;
+  for (const nd of arr) if (!nd.dying && !nd.aday) { nd.edge += ((nd === cur ? EDGE : 1) - nd.edge) * ease; const v = nd.s * nd.edge; if (v > max) max = v; }
+  let B = 0, Eb = 0, Ep = 0;
+  for (const nd of arr) {
+    nd.vb = nd.vp = 0; if (nd.dying) continue;
+    B += nd.base; if (nd.aday) continue;
+    const v = max > 0 ? nd.s * nd.edge / max : 0;
+    nd.vb = Math.pow(v, 1.5); nd.vp = Math.pow(v, 6); Eb += nd.vb; Ep += nd.vp;
+  }
+  // Floors first; then the room that is left, by strength. On a small wall less is left, and it is shared the same way.
+  const free = Math.max(0, Math.min(V.W * V.H / A_UNIT, B / ROOM) - B);
+  const body = Eb > 0 ? Math.min((1 - TOP) * free / Eb, GA) : 0, peak = Ep > 0 ? Math.min(TOP * free / Ep, peakCap(n)) : 0;
+  let sum = 0;
+  for (const nd of arr) {
+    let w = 0;
+    if (!nd.dying) {
+      w = nd.base + (nd.aday ? 2.4 * nd.press : body * nd.vb + peak * nd.vp);
+      if (S.open === nd.id) w *= 1.25;
+      if (nd.kick > 0.01) { w *= 1 + 0.5 * nd.kick; nd.kick *= Math.exp(-dt / 0.16); } else nd.kick = 0;
+    }
+    nd.wgt = w; sum += w;
+  }
+  if (!sum) return;
+  const floor = 0.22 / Math.max(1, live);
+  let s2 = 0;
+  for (const nd of arr) { nd.share = nd.dying ? 0 : Math.max(nd.wgt / sum, floor); s2 += nd.share; }
+  const area = V.W * V.H;
+  for (const nd of arr) { nd.share /= s2; nd.tA = nd.share * area; nd.lv += (nd.level - nd.lv) * 0.12; }
+}
+function reap() {
+  const now = performance.now(); let gone = false;
+  for (const nd of arr) if (nd.dying && (nd.area < 60 || now - nd.dyingAt > 2500)) { N.delete(nd.id); gone = true; }
+  if (gone) arr = [...N.values()];
+}
+
+/* ───────────── 7. Drawing ───────────── */
+let hoverId = null, focusId = null, kbd = false, fontOk = false;
+function roundPath(nd, R) {
+  const p = nd.ip, n = nd.in;
+  ctx.moveTo((p[(n - 1) * 2] + p[0]) / 2, (p[(n - 1) * 2 + 1] + p[1]) / 2);
+  for (let i = 0; i < n; i++) {
+    const h = (i + n - 1) % n, j = (i + 1) % n, x = p[i * 2], y = p[i * 2 + 1];
+    const ax = p[h * 2] - x, ay = p[h * 2 + 1] - y, bx = p[j * 2] - x, by = p[j * 2 + 1] - y;
+    const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+    let r = 0;
+    if (la > 0.5 && lb > 0.5) {
+      const c = clamp((ax * bx + ay * by) / (la * lb), -0.999, 0.999);
+      r = Math.min(R, 0.5 * Math.min(la, lb) * Math.sqrt((1 - c) / (1 + c)));
+    }
+    ctx.arcTo(x, y, x + bx / 2, y + by / 2, r);
+  }
+  ctx.closePath();
+}
+function cellColor(nd) {
+  const t = clamp(nd.ph, -1, 1);                 // the colour tells the stage of life: rising ones glow, fading ones dull
+  const T = TONE[nd.c], a = T[0], b = t > 0 ? T[1] : T[2], u = Math.abs(t);
+  return 'rgb(' + (a[0] + (b[0] - a[0]) * u | 0) + ',' + (a[1] + (b[1] - a[1]) * u | 0) + ',' + (a[2] + (b[2] - a[2]) * u | 0) + ')';
+}
+function drawText(nd, color, alpha) {
+  const L = nd.lay[nd.k - 1] || nd.lay[0], s = nd.fs / 100, d = V.dpr, top = nd.ty - L.h * s / 2;
+  ctx.fillStyle = color; ctx.globalAlpha = alpha;
+  for (let i = 0; i < L.lines.length; i++) {
+    ctx.setTransform(d * s, 0, 0, d * s, d * nd.tx, d * (top + (M.asc + i * M.lh) * s));
+    ctx.fillText(L.lines[i], 0, 0);
+  }
+  ctx.setTransform(d, 0, 0, d, 0, 0); ctx.globalAlpha = 1;
+}
+function draw() {
+  const d = V.dpr, now = performance.now();
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  ctx.fillStyle = INK; ctx.fillRect(0, 0, V.W, V.H);
+  ctx.font = FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  const showFocus = kbd && document.activeElement === cv;
+  for (const nd of arr) {
+    if (nd.in < 3) continue;
+    const R = clamp(0.14 * Math.sqrt(nd.area), 2, 16), ta = nd.lay && fontOk ? clamp((nd.fs - 6.5) / 2.5, 0, 1) : 0;
+    const flash = nd.born ? 1 - (now - nd.born) / 900 : 0;
+    const glow = Math.max(flash > 0 ? flash * 0.8 : 0, pump.id === nd.id ? 0.3 : 0, hoverId === nd.id ? 0.16 : 0);
+    const veil = glow > 0 ? 'rgba(255,255,255,' + glow.toFixed(3) + ')' : '';
+    ctx.beginPath(); roundPath(nd, R);
+    if (nd.aday) {
+      // A candidate: dark, filling with its own colour as LAKs come in.
+      const bw = nd.x1 - nd.x0, yl = nd.y1 - nd.lv * (nd.y1 - nd.y0), LAK = PAL[nd.c].base;
+      ctx.save(); ctx.clip();
+      ctx.fillStyle = COAL; ctx.fillRect(nd.x0, nd.y0, bw, nd.y1 - nd.y0);
+      ctx.fillStyle = LAK; ctx.fillRect(nd.x0, yl, bw, nd.y1 - yl);
+      if (veil) { ctx.fillStyle = veil; ctx.fillRect(nd.x0, nd.y0, bw, nd.y1 - nd.y0); }
+      if (ta > 0) {
+        ctx.save(); ctx.beginPath(); ctx.rect(nd.x0, nd.y0, bw, yl - nd.y0); ctx.clip(); drawText(nd, LAK, ta); ctx.restore();
+        ctx.save(); ctx.beginPath(); ctx.rect(nd.x0, yl, bw, nd.y1 - yl); ctx.clip(); drawText(nd, INK, ta); ctx.restore();
+      }
+      ctx.restore();
+      ctx.beginPath(); roundPath(nd, R); ctx.strokeStyle = LAK; ctx.lineWidth = 1.5; ctx.stroke();
+    } else {
+      ctx.fillStyle = cellColor(nd); ctx.fill();
+      if (veil) { ctx.fillStyle = veil; ctx.fill(); }
+      if (ta > 0) drawText(nd, INK, ta);
+    }
+    if (S.open === nd.id || (showFocus && focusId === nd.id)) {
+      ctx.beginPath(); roundPath(nd, R); ctx.strokeStyle = PAPER; ctx.lineWidth = 3;
+      if (S.open !== nd.id) ctx.setLineDash([7, 5]);
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const b = bursts[i], q = (now - b.t0) / POP_MS;
+    if (q >= 1) { bursts.splice(i, 1); continue; }
+    const e = 1 - Math.pow(1 - q, 3), s = 1 + b.grow * e, hue = PAL[b.c];
+    ctx.save();
+    ctx.translate(b.cx * (1 - s), b.cy * (1 - s)); ctx.scale(s, s);
+    ctx.beginPath(); roundPath(b, b.R);
+    if (q < 0.5) { ctx.globalAlpha = q < 0.1 ? 1 : 1 - (q - 0.1) / 0.4; ctx.fillStyle = hue.glow; ctx.fill(); }   // a flash, then a thinning film
+    ctx.globalAlpha = 1 - e; ctx.strokeStyle = hue.glow; ctx.lineWidth = (1 + b.rim * (1 - e)) / s; ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = hue.base; ctx.globalAlpha = 1 - q * q;
+    for (const d of b.drops) { const far = b.reach * d.v * e; ctx.beginPath(); ctx.arc(d.x + d.ux * far, d.y + d.uy * far, d.r * (1 - 0.7 * q), 0, 6.2832); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* ───────────── 8. Frame loop ───────────── */
+let lastTs = 0, asleep = false, quiet = 0, frameNo = 0, stageAt = 0, savedAt = 0, seekTo = null, seeking = false;
+const ptr = { x: 0, y: 0, inside: false, down: null };
+function wake() { asleep = false; quiet = 0; }
+function frame(ts) {
+  requestAnimationFrame(frame);
+  const dt = clamp((ts - lastTs) / 1000, 0.001, 0.05); lastTs = ts;
+  if (document.hidden || !V.W) return;
+  if (seekTo != null) { const to = seekTo; seekTo = null; seek(to, true); }
+  if (asleep || covered()) return;
+  stepPress(dt);
+  // Time flows while nothing is open: the wall waits for whoever is reading.
+  const flows = S.play && !seeking && !S.open && !ixOpen;
+  if (flows) {
+    T.now += dt * SPEED;
+    if (T.now >= T.end) seek(0);
+    paintTime();
+    if (ts - savedAt > 5000) { savedAt = ts; try { localStorage.setItem('laklak.t', T.now.toFixed(2)); } catch (e) {} }
+  }
+  if (ts - stageAt > 250) { stageAt = ts; syncNodes(); }
+  setTargets(dt);
+  layoutStep(); layoutStep();
+  reap(); fitAll();
+  const h = ptr.inside ? hit(ptr.x, ptr.y) : null;
+  hoverId = h ? h.id : null;
+  cv.style.cursor = h ? 'pointer' : 'default';
+  draw();
+  if (++frameNo % 20 === 0) paintShare();
+  // While time stands still the wall settles and the loop rests until something changes.
+  let busy = flows || seeking || !!pump.id || bursts.length > 0;
+  if (!busy) {
+    const lim = 0.004 * V.W * V.H / Math.max(1, arr.length), t = performance.now();
+    for (const nd of arr) if (Math.abs(nd.tA - nd.area) > lim || nd.press > 0.02 || nd.kick > 0 || nd.dying || (nd.born && t - nd.born < 900)) { busy = true; break; }
+  }
+  quiet = busy ? 0 : quiet + 1;
+  if (quiet > 45) asleep = true;
+}
+function sizeCanvas() {
+  const w = wall.clientWidth, hMin = wall.clientHeight;
+  if (!w || !hMin) return;
+  let live = 0; for (const nd of N.values()) if (!nd.dying) live++;
+  const h = Math.max(hMin, Math.ceil(Math.max(1, live) * A_MIN / w)), dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (w === V.W && h === V.H && dpr === V.dpr) return;
+  if (V.W) {
+    const sx = w / V.W, sy = h / V.H;
+    for (const nd of N.values()) { nd.x *= sx; nd.y *= sy; nd.w *= sx * sy; }
+    for (const b of bursts) { for (let i = 0; i < b.in; i++) { b.ip[i * 2] *= sx; b.ip[i * 2 + 1] *= sy; } b.cx *= sx; b.cy *= sy; for (const d of b.drops) { d.x *= sx; d.y *= sy; } }
+  }
+  V.W = w; V.H = h; V.dpr = dpr;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + 'px';
+  if (booted) { setTargets(0); computeCells(); layoutStep(); fitAll(); draw(); }
+  wake();
+}
+function prerun(steps) {
+  // Jittered grid, then settle: the first frame is already a wall at rest.
+  const n = arr.length, cols = Math.max(1, Math.round(Math.sqrt(n * V.W / V.H))), rows = Math.ceil(n / cols);
+  // Dealt onto the grid so that neighbours differ in colour where they can: the colour with the most tiles left goes first.
+  const pool = arr.slice().sort(() => Math.random() - 0.5), order = [], left = PAL.map(() => 0);
+  for (const nd of pool) left[nd.c]++;
+  for (let i = 0; i < n; i++) {
+    const col = i % cols, near = [];
+    if (col > 0) near.push(order[i - 1].c);
+    if (i >= cols) { near.push(order[i - cols].c); if (col > 0) near.push(order[i - cols - 1].c); if (col < cols - 1) near.push(order[i - cols + 1].c); }
+    let pick = 0, best = Infinity;
+    for (let k = 0; k < pool.length; k++) {
+      let hits = 0; for (const c of near) if (c === pool[k].c) hits++;
+      const score = hits * 1000 - left[pool[k].c];
+      if (score < best) { best = score; pick = k; }
+    }
+    const nd = pool.splice(pick, 1)[0]; left[nd.c]--; order.push(nd);
+  }
+  order.forEach((nd, i) => {
+    nd.x = ((i % cols) + 0.3 + 0.4 * Math.random()) * V.W / cols;
+    nd.y = (Math.floor(i / cols) + 0.3 + 0.4 * Math.random()) * V.H / rows;
+    nd.w = 0;
+  });
+  setTargets(0); computeCells();
+  for (let i = 0; i < (steps || 260); i++) layoutStep();
+  for (const nd of arr) nd.lv = nd.level;
+  fitAll();
+}
+
+/* ───────────── 9. Data: index, heat, wall membership ───────────── */
+function rebuild() {
+  // The archive first; then what the store (or this visit) adds, changes or hides on top of it.
+  const docs = new Map(BUILTIN);
+  if (S.conn === 'db') {
+    for (const [id, raw] of dbRaw) {
+      if (raw.hidden === true) { docs.delete(id); continue; }
+      const base = BUILTIN.get(id), d = mkDoc(id, base ? Object.assign({}, base, raw) : raw);
+      if (d) docs.set(id, d);
+    }
+  } else {
+    for (const id of localGone) docs.delete(id);
+    for (const [id, d] of localDocs) docs.set(id, d);
+  }
+  S.docs = docs;
+  const pulses = new Map();
+  if (S.conn === 'db') for (const [id, p] of dbPulses) pulses.set(id, p);
+  pulses.set(S.me.id || '~ben', myPulse);
+  S.pulses = pulses;
+  kids = new Map(); lakN = new Map();
+  for (const d of docs.values()) if (d.p) { let a = kids.get(d.p); if (!a) kids.set(d.p, a = []); a.push(d); }
+  for (const p of pulses.values()) for (const c in p.v) lakN.set(c, (lakN.get(c) || 0) + 1);
+  buildLives(); computeHeat(); syncNodes(); askRiver();
+  if (pendingOpen && docs.has(pendingOpen)) { const id = pendingOpen; pendingOpen = null; openPanel(id); }
+  renderPanel(); renderIndex(); syncUi(); wake();
+}
+function computeHeat() {
+  const now = Date.now(), h = new Map(), add = (id, v) => h.set(id, (h.get(id) || 0) + v);
+  for (const p of S.pulses.values()) {
+    for (const id in p.h) { const e = p.h[id]; add(id, e[0] * dec(now - e[1])); }
+    for (const c in p.v) { const d = S.docs.get(c); if (!d) continue; const v = dec(now - p.v[c]); add(c, W_LAK * v); if (d.p) add(d.p, W_LAK_PARENT * v); }
+  }
+  for (const d of S.docs.values()) if (d.p && d.at) add(d.p, W_COMMENT * dec(now - d.at));
+  for (const d of S.docs.values()) if (d.k === 'laklak' && !d.src && (d.promoted || d.at)) add(d.id, W_NEW * dec(now - (d.promoted || d.at)));
+  heat = h;
+  for (const nd of N.values()) nd.heat = h.get(nd.id) || 0;
+}
+function onWall(d) { return d.k === 'laklak' || ((lakN.get(d.id) || 0) >= 1 && isShort(d.text) && S.docs.has(d.p)); }
+// The stage: of the sayings alive at this moment, the strongest that fit. A saying steps on when it has risen past the weakest
+// one up there and steps off when it has faded below it. A candidate is there while its saying is alive; whatever is under a
+// finger, open or just added stays for the moment.
+const stage = new Set(), known = new Set();
+let fresh = new Set();
+function cap() { const st = wall.parentElement; return clamp(Math.floor((st.clientWidth || 1200) * (st.clientHeight || 640) / A_CELL), K_MIN, K_MAX); }
+function held(id) { return id === S.open || id === pump.id || id === hoverId || (kbd && id === focusId) || (pins.get(id) || 0) > performance.now(); }
+function pickStage(list) {
+  const K = cap(), by = new Map(), want = new Set(), ranked = [];
+  for (const d of list) by.set(d.id, d);
+  if (S.open && by.has(S.open)) want.add(S.open);
+  if (pendingOpen && by.has(pendingOpen)) want.add(pendingOpen);
+  for (const d of list) if (d.k !== 'laklak' && want.size < K - 1 && lifeOf(d.p, T.now) > 0) want.add(d.id);      // a candidate lives beside its saying, in that saying's days
+  for (const d of list) if (want.size < K && held(d.id) && (stage.has(d.id) || pins.has(d.id))) want.add(d.id);
+  for (const d of list) {
+    if (d.k !== 'laklak' || want.has(d.id)) continue;
+    const s0 = lifeOf(d.id, T.now), prime = s0 > 0 && PH >= 0, young = s0 > 0 && AGE < DEBUT, nd = N.get(d.id), s = s0 + (s0 > 0 ? warm(d.id) : 0) + (nd ? PRESS_PULL * nd.press : 0);
+    if (s > 0) ranked.push([young ? 1e6 - AGE : s * (stage.has(d.id) ? EDGE : 1) * (prime ? PRIME : 1), d.id]);
+  }
+  ranked.sort((a, b) => b[0] - a[0]);
+  for (const r of ranked) { if (want.size >= K) break; want.add(r[1]); }
+  stage.clear(); for (const id of want) stage.add(id);
+  return list.filter(d => want.has(d.id));
+}
+function syncNodes() {
+  let list = [];
+  fresh = new Set();
+  for (const d of S.docs.values()) {
+    if (!onWall(d)) continue;
+    const gone = d.k === 'laklak' && isGone(d.id);                 // popped by this viewer: off their wall
+    if (!known.has(d.id)) { known.add(d.id); if (booted && !gone) fresh.add(d.id); }
+    if (!gone) list.push(d);
+  }
+  list = pickStage(list);
+  const seen = new Set();
+  for (const d of list) {
+    seen.add(d.id);
+    const aday = d.k !== 'laklak';
+    let nd = N.get(d.id);
+    if (!nd) {
+      nd = newNode(d); N.set(d.id, nd); nd.aday = aday; nd.since = performance.now();
+      placeNode(nd, d.p ? N.get(d.p) : null, budAt); budAt = null;
+      if (booted && fresh.has(d.id)) nd.born = performance.now();       // a saying nobody has seen yet arrives with a flash
+    }
+    const text = up(d.text);
+    if (nd.text !== text) { nd.text = text; nd.lay = null; }
+    if (nd.aday && !aday) nd.born = performance.now();                    // candidate became a laklak
+    nd.aday = aday; nd.level = aday ? Math.min(1, (lakN.get(d.id) || 0) / PROMOTE) : 1;
+    nd.dying = false; nd.heat = heat.get(d.id) || 0;
+    const longest = Math.max.apply(null, text.split(' ').map(w => w.length));
+    nd.base = (aday ? 0.5 : 1) * clamp(0.62 + text.length / 30 + (longest > 11 ? 0.3 : 0), 0.75, 1.7);   // longer sayings need more room
+  }
+  const now = performance.now();
+  for (const nd of N.values()) if (!seen.has(nd.id) && !nd.dying) { nd.dying = true; nd.dyingAt = now; }
+  arr = [...N.values()];
+  sizeCanvas();
+  // In a long silence of the archive nothing is alive: the wall says so instead of standing black.
+  const q = list.length || !$('empty').hidden ? null : T.quiet.find(q => T.now >= q.a && T.now < q.b);
+  if (!!q === $('hush').hidden) { $('hush').hidden = !q; if (q) setText($('hushNote'), gun(q.t0) + ' – ' + gun(q.t1) + ' · yeni söz yok'); }
+}
+// New cells bud off their parent: they start as a sliver at its edge and grow from there.
+function placeNode(nd, parent, at) {
+  if (!V.W) return;
+  let near = parent && parent.n >= 3 ? parent : null, x, y;
+  if (near) {
+    const ang = Math.random() * 6.283, r = Math.sqrt(near.area / Math.PI) * 0.6;
+    x = near.cx + Math.cos(ang) * r; y = near.cy + Math.sin(ang) * r;
+  } else if (at) {
+    // Where a tile has just popped, the next one buds.
+    x = at.x + 6 * (Math.random() - 0.5); y = at.y + 6 * (Math.random() - 0.5);
+    let bd = Infinity;
+    for (const o of N.values()) if (o !== nd && o.n >= 3) { const dd = (o.x - x) * (o.x - x) + (o.y - y) * (o.y - y); if (dd < bd) { bd = dd; near = o; } }
+  } else {
+    // Best of a few random spots: the one with the fewest tiles of its own colour around, so the wall stays mixed.
+    const R2 = 1.7 * V.W * V.H / Math.max(1, N.size);
+    let best = Infinity;
+    for (let k = 0; k < 6 && best > 0; k++) {
+      const px = Math.random() * V.W, py = Math.random() * V.H;
+      let bd = Infinity, o1 = null, hits = 0;
+      for (const o of N.values()) if (o !== nd && o.n >= 3) {
+        const dd = (o.x - px) * (o.x - px) + (o.y - py) * (o.y - py);
+        if (dd < bd) { bd = dd; o1 = o; }
+        if (dd < R2 && o.c === nd.c && !o.dying) hits++;
+      }
+      if (hits < best) { best = hits; x = px; y = py; near = o1; }
+    }
+  }
+  nd.x = clamp(x, 2, V.W - 2); nd.y = clamp(y, 2, V.H - 2);
+  if (near) {
+    const dd = Math.max(1, (near.x - nd.x) * (near.x - nd.x) + (near.y - nd.y) * (near.y - nd.y));
+    nd.w = near.w - dd - Math.sqrt(dd) * Math.sqrt(near.area / Math.PI);
+  }
+}
+
+/* ───────────── 9b. Popping: a click consumes a saying ───────────── */
+// The burst: the tile's shape lets go as a fading skin, its rim widens and thins, droplets fly off the edge.
+function burst(nd) {
+  if (CALM || nd.in < 3) return;
+  const n = nd.in, ip = Float64Array.from(nd.ip.subarray(0, n * 2)), len = [], root = Math.sqrt(nd.area), big = clamp(root / 150, 1, 2.6);
+  let per = 0;
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n, l = Math.hypot(ip[j * 2] - ip[i * 2], ip[j * 2 + 1] - ip[i * 2 + 1]); len.push(l); per += l; }
+  const k = clamp(Math.round(per / 36), 9, 26), drops = [];
+  for (let q = 0; q < k; q++) {
+    let s = (q + 0.7 * Math.random()) / k * per, i = 0;
+    while (i < n - 1 && s > len[i]) { s -= len[i]; i++; }
+    const j = (i + 1) % n, t = len[i] ? Math.min(1, s / len[i]) : 0;
+    const x = ip[i * 2] + (ip[j * 2] - ip[i * 2]) * t, y = ip[i * 2 + 1] + (ip[j * 2 + 1] - ip[i * 2 + 1]) * t;
+    const dx = x - nd.icx, dy = y - nd.icy, d = Math.hypot(dx, dy) || 1;
+    drops.push({ x, y, ux: dx / d, uy: dy / d, v: 0.55 + 0.9 * Math.random(), r: (2 + 3.5 * Math.random()) * big });
+  }
+  bursts.push({ t0: performance.now(), ip, in: n, cx: nd.icx, cy: nd.icy, R: clamp(0.14 * root, 2, 16), grow: 0.05 + 14 / root, rim: 3 + 2 * big, reach: 16 + 0.17 * root, c: nd.c, drops });
+}
+function consume(id) {
+  const d = S.docs.get(id);
+  if (!d || d.k !== 'laklak' || isGone(id)) return;
+  popped.add(id);
+  const nd = N.get(id);
+  if (nd) {
+    if (!nd.dying && nd.in >= 3) {
+      burst(nd); budAt = { x: nd.icx, y: nd.icy };
+      // The neighbours gulp the freed room and settle back, the way foam does when a bubble goes.
+      const R = 0.75 * Math.sqrt(nd.area) + 0.9 * Math.sqrt(V.W * V.H / Math.max(1, arr.length));
+      if (!CALM) for (const o of arr) if (o !== nd && !o.dying && Math.hypot(o.icx - nd.icx, o.icy - nd.icy) < R) o.kick = 1;
+    }
+    N.delete(id);                                   // its room goes to the neighbours at once; the burst covers the seam
+  }
+  if (focusId === id) focusId = null;
+  setText($('srNow'), up(d.text) + ' patladı');
+  syncNodes(); budAt = null;                        // the next strongest steps up where it popped
+  askRiver();
+  whenPulseReady(() => { myPulse.x[id] = Math.floor(Date.now() / 1000); popped.delete(id); touchPulse(); });
+  renderIndex(); syncUi(); wake();
+}
+// One saying back on the viewer's wall, or all of them.
+function restore(id) {
+  if (!isGone(id)) return;
+  popped.delete(id);
+  whenPulseReady(() => { delete myPulse.x[id]; touchPulse(); });
+  syncNodes(); renderPanel(); renderIndex(); syncUi(); askRiver(); wake();
+}
+function refill() {
+  let live = 0; for (const nd of arr) if (!nd.dying && !nd.aday) live++;
+  const few = live < cap() / 2;
+  popped.clear();
+  whenPulseReady(() => {
+    myPulse.x = {}; touchPulse();
+    if (few && booted && arr.length) { prerun(); draw(); }      // an emptied wall is laid out afresh, like a first visit
+    wake();
+  });
+  syncNodes(); renderPanel(); renderIndex(); syncUi(); askRiver(); wake();
+}
+// A click or Enter on a tile: a saying pops and then shows what it was; a candidate just opens.
+function tap(id) {
+  const d = S.docs.get(id); if (!d) return;
+  if (d.k !== 'laklak' || isGone(id) || CALM) { openPanel(id); return; }
+  if (popTimer) return;                             // one pop at a time
+  consume(id);
+  popTimer = setTimeout(() => { popTimer = 0; openPanel(id); }, POP_OPEN);
+}
+
+/* ───────────── 9c. Time: the river, the playhead, travelling ───────────── */
+const strip = $('strip'), river = $('river'), rctx = river.getContext('2d');
+let riverDirty = true, riverTimer = 0, dateShown = '';
+function paintTime() {
+  const w = strip.clientWidth, x = T.end > 0 ? T.now / T.end * w : 0, label = up(gun(dateAt(T.now)));
+  $('head').style.transform = 'translateX(' + x.toFixed(1) + 'px)';
+  const flip = x > w - 140; $('head').classList.toggle('flip', flip);
+  for (const sp of $('years').children) { const sx = parseFloat(sp.style.left) / 100 * w; sp.style.visibility = (flip ? sx > x - 150 && sx < x + 4 : sx > x - 44 && sx < x + 150) ? 'hidden' : ''; }   // a year under the date steps aside
+  if (label !== dateShown) { dateShown = label; setText($('date'), label); strip.setAttribute('aria-valuetext', label); }
+  strip.setAttribute('aria-valuenow', String(Math.round(1000 * T.now / T.end)));
+}
+// The river: every saying alive at each moment, stacked by its share of the wall. A band comes in at the bottom and leaves at
+// the surface, like a bubble rising in a glass. The bright ribbon is whoever was on top; the other strong ones run muted
+// beside it, and the many small ones make the quiet ground between.
+function drawRiver() {
+  riverDirty = false;
+  const w = strip.clientWidth, h = river.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (!w || !h) return;
+  river.width = Math.round(w * dpr); river.height = Math.round(h * dpr);
+  rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  rctx.fillStyle = '#26241e'; rctx.fillRect(0, 0, w, h);          // the many small ones together: a quiet ground
+  const ids = []; for (const id of T.lives.keys()) if (!isGone(id)) ids.push(id);
+  const n = ids.length, lives = ids.map(id => T.lives.get(id)), hue = ids.map(hueOf), s = new Float32Array(n), K = cap();
+  const step = 2, cols = Math.ceil(w / step);
+  let lead = -1;
+  for (let c = 0; c < cols; c++) {
+    const now = dateAt((c + 0.5) / cols * T.end);
+    let max = 0, best = -1, alive = 0;
+    for (let i = 0; i < n; i++) {
+      let m = 0;
+      for (const l of lives[i]) { const u = (now - l.t) / 864e5; if (u > 0) { const v = l.P * lifeAt(u, l.r, l.p, l.f); if (v > m) m = v; } }
+      s[i] = m > S_MIN ? m : 0;
+      if (s[i]) { alive++; if (m > max) { max = m; best = i; } }
+    }
+    if (!alive) { lead = -1; continue; }
+    if (lead < 0 || !s[lead] || s[best] > EDGE * s[lead]) lead = best;
+    const top = Math.max(max, s[lead] * EDGE), free = (1 / ROOM - 1) * alive;
+    let Eb = 0, Ep = 0, sum = 0;
+    for (let i = 0; i < n; i++) if (s[i]) { s[i] = (i === lead ? s[i] * EDGE : s[i]) / top; Eb += Math.pow(s[i], 1.5); Ep += Math.pow(s[i], 6); }
+    const body = Math.min((1 - TOP) * free / Eb, GA), peak = Math.min(TOP * free / Ep, peakCap(Math.min(alive, K)));
+    for (let i = 0; i < n; i++) if (s[i]) { s[i] = 1 + body * Math.pow(s[i], 1.5) + peak * Math.pow(s[i], 6); sum += s[i]; }
+    let y = 0;
+    for (let i = 0; i < n; i++) if (s[i]) {
+      const part = s[i] / sum, hh = part * h;
+      if (part >= 0.022) { rctx.globalAlpha = i === lead ? 1 : 0.62; rctx.fillStyle = i === lead ? PAL[hue[i]].base : PAL[hue[i]].dull; rctx.fillRect(c * step, y, step, hh + 0.4); }
+      y += hh;
+    }
+  }
+  rctx.globalAlpha = 1; rctx.fillStyle = INK;
+  for (const q of T.quiet) { const x0 = Math.round(q.a / T.end * w), x1 = Math.round(q.b / T.end * w); for (let x = x0 + 1; x < x1; x += 4) rctx.fillRect(x, 0, 2, h); }   // a long silence, shortened: hatched
+  const yb = $('years'); yb.textContent = '';
+  for (const [tau, label] of T.years) { const sp = el('span', '', label); sp.style.left = (100 * tau / T.end).toFixed(2) + '%'; yb.append(sp); }
+  paintTime();
+}
+function askRiver() { riverDirty = true; clearTimeout(riverTimer); riverTimer = setTimeout(() => { if (riverDirty) drawRiver(); }, 120); }
+// Travelling in time. A short hop keeps the wall as it stands and lets the changes in; a long one lays it out afresh.
+function seek(tau, soft) {
+  T.now = clamp(tau, 0, Math.max(0, T.end - 0.01));
+  const before = new Set(stage);
+  leadId = null;
+  syncNodes();
+  let kept = 0; for (const id of stage) if (before.has(id)) kept++;
+  let cut = false; for (const nd of [...N.values()]) if (nd.dying) { N.delete(nd.id); cut = true; }      // no slow goodbyes while travelling
+  if (cut) arr = [...N.values()];
+  if (arr.length) {
+    if (!soft || kept < stage.size * 0.6) prerun(soft ? 50 : 200);
+    else { setTargets(0); computeCells(); for (let i = 0; i < 20; i++) layoutStep(); fitAll(); }
+  }
+  draw(); paintTime(); wake();
+}
+function togglePlay() { S.play = !S.play; try { localStorage.setItem('laklak.play', S.play ? '1' : '0'); } catch (e) {} syncUi(); wake(); }
+function keepTime() { try { localStorage.setItem('laklak.t', T.now.toFixed(2)); } catch (e) {} }
+
+/* ───────────── 10. Store: shared when reachable, local otherwise ───────────── */
+const canWrite = () => S.conn === 'local' || (S.conn === 'db' && S.me.canWrite !== false);
+const canVote = () => S.conn === 'local' || (S.conn === 'db' && S.me.canWrite !== false && !!S.me.id);
+const canEdit = () => S.conn === 'local' || (S.conn === 'db' && S.me.canEdit);
+const canDelete = d => S.conn === 'local' || (canWrite() && (S.me.canEdit || (!!d.by && d.by === S.me.id)));
+let sayTimer = 0;
+function say(msg, keep) {
+  setText($('status'), msg); clearTimeout(sayTimer);
+  if (!keep) sayTimer = setTimeout(() => setText($('status'), S.conn === 'local' ? '' : ''), 5000);
+}
+function fail(e) {
+  const code = e && e.code;
+  if (code === 'invalid_argument' || code === 'not_granted') say('Kaydedilemedi. Yazma iznin olmayabilir.');
+  else if (code === 'quota_exceeded') say('Kaydedilemedi: depolama dolu.');
+  else if (code === 'too_large') say('Dosya çok büyük (en çok 32 MB).');
+  else if (code === 'unsupported_type') say((e && e.message) || 'Bu dosya türü yüklenemiyor.');
+  else say('Kaydedilemedi. Biraz sonra yeniden dene.');
+}
+const store = {
+  async add(doc) {
+    if (S.conn === 'db') return DB.collection('laks').add(doc);
+    const id = 'y' + Date.now().toString(36) + (seq++);
+    localDocs.set(id, mkDoc(id, doc)); rebuild();
+  },
+  async put(id, doc) {
+    if (S.conn === 'db') return DB.doc('laks/' + id).set(doc);
+    localDocs.set(id, mkDoc(id, doc)); rebuild();
+  },
+  async patch(id, part) {
+    const cur = S.docs.get(id); if (!cur) return;
+    // An archive saying keeps living in the page: the store only gets the fields that changed.
+    if (S.conn === 'db') return dbRaw.has(id) ? DB.doc('laks/' + id).update(part) : DB.doc('laks/' + id).set(part);
+    localDocs.set(id, mkDoc(id, rawOf(cur, part))); rebuild();
+  },
+  async del(id) {
+    // Archive entries cannot be deleted from the page, so the store marks them hidden.
+    if (S.conn === 'db') return BUILTIN.has(id) ? DB.doc('laks/' + id).set({ hidden: true }) : DB.doc('laks/' + id).delete();
+    localDocs.delete(id); localGone.add(id); rebuild();
+  }
+};
+// My own pulse document: heat I gave, LAKs I cast and the sayings I popped. Only I write it, one write at a time.
+// Until the store has answered once, changes wait: applied earlier, they would be overwritten by what the store holds.
+function whenPulseReady(fn) { if (S.conn !== 'local' && !pulseLive) pulseQueue.push(fn); else fn(); }
+function touchPulse() { pulseDirty = true; saveGone(); rebuild(); schedulePulse(); }
+function schedulePulse() {
+  if (S.conn !== 'db' || !S.me.id || S.me.canWrite === false || !pulseLive || pulseTimer || pulseBusy || !pulseDirty) return;
+  pulseTimer = setTimeout(async () => {
+    pulseTimer = 0; pulseBusy = true; pulseDirty = false;
+    const now = Date.now(), out = { h: {}, v: Object.assign({}, myPulse.v), x: Object.assign({}, myPulse.x), t: now };
+    for (const id in myPulse.h) { const e = myPulse.h[id]; if (e[0] * dec(now - e[1]) > 0.02) out.h[id] = e; }
+    try { await DB.doc('pulse/' + S.me.id).set(out); }
+    catch (e) { if (e && e.code === 'unavailable') pulseDirty = true; else { fail(e); if (e && e.code === 'invalid_argument') S.me.canWrite = false; syncUi(); } }
+    pulseBusy = false; schedulePulse();
+  }, 1500);
+}
+function addHeat(id, v) {
+  whenPulseReady(() => {
+    const now = Date.now(), e = myPulse.h[id], cur = e ? e[0] * dec(now - e[1]) : 0;
+    myPulse.h[id] = [Math.min(HEAT_CAP, cur + v), now];
+    touchPulse();
+  });
+}
+function toggleLak(cid) {
+  if (!canVote()) return;
+  whenPulseReady(() => {
+    if (myPulse.v[cid]) delete myPulse.v[cid]; else myPulse.v[cid] = Date.now();
+    touchPulse();
+    const d = S.docs.get(cid);
+    if (d && d.k === 'yorum' && myPulse.v[cid] && (lakN.get(cid) || 0) >= PROMOTE) promote(cid);
+  });
+}
+function promote(cid) { store.patch(cid, { k: 'laklak', promoted: Date.now() }).catch(fail); }
+
+function cleanPulse(x) {
+  const p = { h: {}, v: {}, x: {} };
+  if (x && x.x && typeof x.x === 'object') { let n = 0; for (const k in x.x) if (isFinite(x.x[k]) && +x.x[k] > 0 && n++ < 3000) p.x[k] = +x.x[k]; }
+  if (x && x.h && typeof x.h === 'object') for (const k in x.h) { const e = x.h[k]; if (Array.isArray(e) && isFinite(e[0]) && isFinite(e[1])) p.h[k] = [clamp(+e[0], 0, HEAT_CAP), +e[1]]; }
+  if (x && x.v && typeof x.v === 'object') for (const k in x.v) if (isFinite(x.v[k]) && +x.v[k] > 0) p.v[k] = +x.v[k];
+  return p;
+}
+function setConn(c) {
+  if (S.conn === c) return;
+  S.conn = c;
+  say(c === 'local' ? '' : '', true);
+  rebuild();
+  if (c === 'local') for (const fn of pulseQueue.splice(0)) fn();       // no store: what waited for it applies here
+}
+async function connect() {
+  const c = window.claude;
+  if (!c || typeof c.use !== 'function') { setConn('local'); return; }
+  // The store can be slow to answer. After 10 s the page works locally and switches over if it arrives.
+  const slow = setTimeout(() => { if (S.conn === 'connecting') setConn('local'); }, 10000);
+  const use = n => Promise.resolve().then(() => c.use(n)).catch(() => null);
+  const [db, user] = await Promise.all([use('db'), use('user')]);
+  if (user) {
+    USER = user;
+    S.me.id = await user.id().catch(() => null);
+    S.me.canEdit = !!(await user.canEdit().catch(() => false));
+    S.me.canWrite = await user.can('data.write').catch(() => null);
+  }
+  if (!db) { clearTimeout(slow); setConn('local'); return; }
+  DB = db;
+  const dead = e => { if (S.conn === 'db') say('Bağlantı koptu. Sayfayı yenileyince geri gelir.', true); else { clearTimeout(slow); setConn('local'); } };
+  db.collection('laks').onSnapshot(snap => {
+    const m = new Map();
+    for (const s of snap.docs) {
+      if (s.id.charAt(0) === '_') continue;
+      const x = s.data(); if (x && typeof x === 'object') m.set(s.id, x);
+    }
+    dbRaw = m;
+    clearTimeout(slow);
+    if (S.conn !== 'db') setConn('db'); else rebuild();
+  }, dead);
+  db.collection('pulse').onSnapshot(snap => {
+    const m = new Map();
+    for (const s of snap.docs) m.set(s.id, cleanPulse(s.data()));
+    dbPulses = m;
+    if (!snap.metadata.fromCache && !pulseLive) {
+      // First confirmed read: adopt what the store has for me, then apply anything done meanwhile.
+      pulseLive = true;
+      if (S.me.id && m.has(S.me.id)) {
+        const early = myPulse.x; myPulse = cleanPulse(m.get(S.me.id));
+        for (const k in early) if (early[k] > 1e9 && !myPulse.x[k]) { myPulse.x[k] = early[k]; pulseDirty = true; }   // popped while the store was slow
+        saveGone();
+      }
+      for (const fn of pulseQueue.splice(0)) fn();
+      schedulePulse();
+    } else if (pulseLive && S.me.id && m.has(S.me.id) && !pulseDirty && !pulseBusy && !pulseTimer) {
+      myPulse = cleanPulse(m.get(S.me.id)); saveGone();      // another tab or device of mine wrote
+    }
+    if (S.conn === 'db') rebuild();
+  }, dead);
+  use('assets').then(a => { ASSETS = a; syncUi(); });
+}
+
+/* ───────────── 11. Panel: content, comments, candidates ───────────── */
+const panel = $('panel'), rows = new Map();
+let mediaKey = null, listFor = null;
+function openPanel(id) {
+  const d = S.docs.get(id); if (!d) return;
+  if (S.open !== id) { $('editForm').hidden = true; panel.scrollTop = 0; }
+  S.open = id; mediaKey = null;
+  showIndex(false, true);
+  panel.hidden = false; document.body.classList.add('has-panel');
+  if (d.k === 'laklak') consume(id);                             // whichever way it is opened, a saying is consumed
+  if (!viewed.has(id)) { viewed.add(id); addHeat(id, 1); }       // opening a saying is attention too
+  if (!isGone(id) && (!N.has(id) || N.get(id).dying)) syncNodes();   // a candidate waiting its turn steps up when opened
+  renderPanel(); sizeCanvas(); wake();
+  $('pClose').focus({ preventScroll: true });
+}
+function stopMedia() { $('pMedia').replaceChildren(); mediaKey = null; }      // a hidden panel must not keep playing
+function closePanel() {
+  if (!S.open) return;
+  stopMedia();
+  S.open = null; panel.hidden = true; document.body.classList.remove('has-panel');
+  sizeCanvas(); wake();
+  cv.focus({ preventScroll: true });
+}
+function nameOf(d) {
+  if (d.ex) return 'örnek';
+  if (d.s) return SRC[d.s];
+  if (!d.by) return 'biri';
+  if (d.by === (S.me.id || '~ben')) return 'sen';
+  return names.get(d.by) || 'biri';
+}
+const when = d => d.s ? gun(d.at) : ago(d.at);     // archive comments carry their own date
+// The list of every saying: the wall only shows a part of them at a time.
+let ixOpen = false, ixKey = '';
+function showIndex(on, quiet) {
+  if (ixOpen === on) return;
+  ixOpen = on; $('index').hidden = !on; $('allBtn').setAttribute('aria-expanded', on ? 'true' : 'false');
+  if (on) {
+    if (S.open) { stopMedia(); S.open = null; panel.hidden = true; }
+    document.body.classList.add('has-panel'); ixKey = ''; renderIndex(); $('ixQ').focus({ preventScroll: true });
+  } else if (!quiet) { document.body.classList.remove('has-panel'); cv.focus({ preventScroll: true }); }
+  if (!quiet) { sizeCanvas(); wake(); }
+}
+function renderIndex() {
+  let n = 0, g = 0; for (const d of S.docs.values()) if (d.k === 'laklak') { n++; if (isGone(d.id)) g++; }
+  setText($('allN'), n ? String(n) : '');
+  if (!ixOpen) return;
+  const q = fold($('ixQ').value), list = [];
+  for (const d of S.docs.values()) if (d.k === 'laklak' && (!q || fold(d.text).indexOf(q) >= 0)) list.push(d);
+  list.sort((a, b) => a.text.localeCompare(b.text, 'tr'));
+  const key = q + '|' + list.map(d => d.id + ':' + (kids.get(d.id) || []).length + (isGone(d.id) ? 'x' : '')).join(',');
+  setText($('ixN'), String(n));
+  setText($('ixNote'), list.length ? (q ? list.length + ' söz bulundu.' : 'Duvarda o günün sözleri durur; zaman ilerledikçe değişir. Açtığın söz patlar ve duvarından çıkar.') : 'Bu aramaya uyan söz yok.');
+  $('ixGone').hidden = !g; setText($('ixGoneN'), g + ' söz patladı.');
+  if (key === ixKey) return;
+  ixKey = key;
+  const ul = $('ixList'); ul.replaceChildren();
+  for (const d of list) {
+    const gone = isGone(d.id), li = el('li'), b = el('button', gone ? 'ix-b gone' : 'ix-b'), c = (kids.get(d.id) || []).length;
+    b.type = 'button'; b.append(el('span', 'ix-t', up(d.text)), el('span', 'ix-m', [d.at ? gun(d.at) : '', gone ? 'patladı' : '', c ? c + ' yorum' : ''].filter(Boolean).join(' · ')));
+    b.onclick = () => openPanel(d.id);
+    li.append(b); ul.append(li);
+  }
+}
+function renderPanel() {
+  const id = S.open; if (!id) return;
+  const d = S.docs.get(id);
+  if (!d) { closePanel(); return; }
+  const isLak = d.k === 'laklak', n = lakN.get(id) || 0, nd = N.get(id);
+  panel.style.setProperty('--lak', PAL[hueOf(id)].base);         // the panel wears the colour of its tile
+  setText($('pTitle'), up(d.text));
+  const chips = $('pChips'); chips.replaceChildren();
+  if (!isLak) chips.append(el('span', 'chip', 'Aday · ' + Math.min(n, PROMOTE) + '/' + PROMOTE + ' LAK'));
+  else if (d.p) chips.append(el('span', 'chip on', 'Yorumdan doğdu'));
+  if (d.ex) chips.append(el('span', 'chip', 'Örnek'));
+  const par = d.p && S.docs.get(d.p);
+  if (par) { const b = el('button', 'chip', 'Şundan türedi: ' + up(par.text) + ' →'); b.type = 'button'; b.onclick = () => openPanel(par.id); chips.append(b); }
+
+  const src = d.src || [];
+  const key = [id, d.asset || '', d.link || '', isLak, src.map(e => e.s + e.c).join(',')].join('|');
+  if (key !== mediaKey) {
+    mediaKey = key;
+    const m = $('pMedia'); m.replaceChildren(); m.hidden = !isLak; $('pTitle').classList.remove('sr');
+    if (isLak) {
+      if (d.asset) {
+        if (/^video\//.test(d.mime)) { const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = '/_blob/' + d.asset; m.append(v); }
+        else { const i = new Image(); i.alt = up(d.text) + ' çıkış görseli'; i.src = '/_blob/' + d.asset; m.append(i); }
+      }
+      // The post on Laklak's own page that carries the origin picture or video: the saying's first appearance, with nothing
+      // around it. A saying that only lives on Facebook cannot be shown here: one line links to it.
+      const e0 = src.find(e => e.s === 'i') || src[0];
+      if (e0) {
+        const f = embedOf(e0);
+        if (f) m.append(f);
+        else { const slot = el('div', 'slot'), a = el('a', '', "Facebook'ta aç ↗"); a.href = srcUrl(e0); a.target = '_blank'; a.rel = 'noopener noreferrer'; slot.append(a); m.append(slot); }
+      }
+      if (d.link || (!src.length && !d.asset)) {
+        const slot = el('div', 'slot'), a = el('a', src.length ? 'more' : '', d.link ? 'Çıkış videosunu aç ↗' : "YouTube'da ara ↗");
+        a.target = '_blank'; a.rel = 'noopener noreferrer';
+        if (d.link) { let host = ''; try { host = new URL(d.link).hostname.replace(/^www\./, ''); } catch (e) {} a.href = d.link; slot.append(a, el('span', '', host)); }
+        else { a.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(d.text.toLocaleLowerCase('tr-TR')); slot.append(el('span', '', 'Çıkış videosu henüz eklenmedi.'), a); }
+        m.append(slot);
+      }
+    }
+  }
+  const o = $('pOrigin'); o.hidden = !d.origin; setText(o, d.origin || '');
+  $('pPump').hidden = !nd;
+  $('pBack').hidden = !(isLak && isGone(id));
+  $('pPromote').hidden = isLak || !canEdit();
+  $('pEdit').hidden = true;
+  if ($('pEdit').hidden) $('editForm').hidden = true;
+  paintShare();
+
+  // Comments, newest first; sayings born here stay on top. Rows are patched in place.
+  const list = $('pList');
+  if (listFor !== id) { listFor = id; rows.clear(); list.replaceChildren(); }
+  const ks = (kids.get(id) || []).slice().sort((a, b) => (b.k === 'laklak') - (a.k === 'laklak') || b.at - a.at);
+  const want = new Set(ks.map(c => c.id));
+  for (const [cid, r] of rows) if (!want.has(cid)) { r.li.remove(); rows.delete(cid); }
+  let prev = null; const ask = [];
+  for (const c of ks) {
+    let r = rows.get(c.id);
+    if (!r) { r = mkRow(c.id); rows.set(c.id, r); }
+    updRow(r, c);
+    const at = prev ? prev.nextSibling : list.firstChild;
+    if (at !== r.li) list.insertBefore(r.li, at);
+    prev = r.li;
+    if (c.by && c.by !== S.me.id && !names.has(c.by)) ask.push(c.by);
+  }
+  setText($('pCount'), ks.length ? String(ks.length) : '');
+  if (ask.length && USER) USER.profiles(ask).then(ps => { for (const u of ask) names.set(u, (ps && ps[u] && ps[u].name) || ''); if (S.open === id) for (const c of ks) { const r = rows.get(c.id); if (r) setText(r.by, nameOf(c) + ' · ' + when(c)); } }).catch(() => {});
+
+  const w = canWrite(), wait = S.conn === 'connecting';
+  $('pForm').hidden = true;
+  $('pCommentsH').hidden = $('pNote').hidden = !ks.length;      // no store here: no talk to show, none to take
+  $('draft').disabled = wait; $('send').disabled = wait;
+  setText($('pNote'), !w && !wait ? 'Bu sayfada yalnızca okuyabilirsin. Yorum yazmak için sahibinden katkı izni iste.'
+    : '48 karakteri geçmeyen yorumlara LAK verilir. ' + PROMOTE + ' LAK alan söz laklak olur.');
+  paintDraft();
+}
+function mkRow(cid) {
+  const li = el('li', 'c'), main = el('div', 'c-main'), text = el('p', 'c-text'), meta = el('div', 'c-meta');
+  const by = el('span', 'c-by'), tag = el('button', 'chip'); tag.type = 'button'; tag.onclick = () => openPanel(cid);
+  meta.append(by, tag); main.append(text, meta);
+  const acts = el('div', 'c-acts'), lak = el('button', 'lak'), del = el('button', 'link', 'sil');
+  lak.type = 'button'; lak.title = 'Bu söz laklak olur'; lak.onclick = () => toggleLak(cid);
+  del.type = 'button';
+  del.onclick = () => {
+    if (del.dataset.arm) { delete del.dataset.arm; store.del(cid).catch(fail); return; }
+    del.dataset.arm = '1'; del.textContent = 'emin misin?';
+    setTimeout(() => { if (del.dataset.arm) { delete del.dataset.arm; del.textContent = 'sil'; } }, 3000);
+  };
+  acts.append(lak, del); li.append(main, acts);
+  return { li, text, by, tag, lak, del };
+}
+function updRow(r, c) {
+  const short = isShort(c.text), n = lakN.get(c.id) || 0, isLak = c.k === 'laklak';
+  setText(r.text, short ? up(c.text) : c.text); r.text.classList.toggle('short', short);
+  setText(r.by, nameOf(c) + ' · ' + when(c));
+  const wallMember = onWall(c);
+  r.tag.hidden = !wallMember;
+  if (wallMember) { setText(r.tag, isLak ? 'Laklak oldu →' : 'Aday ' + Math.min(n, PROMOTE) + '/' + PROMOTE + ' →'); r.tag.classList.toggle('on', isLak); }
+  r.lak.hidden = !short || isLak;
+  if (!r.lak.hidden) { setText(r.lak, n ? 'LAK ' + n : 'LAK'); r.lak.setAttribute('aria-pressed', myPulse.v[c.id] ? 'true' : 'false'); r.lak.disabled = !canVote(); }
+  r.del.hidden = !canDelete(c);
+}
+function paintShare() {
+  if (!S.open) return;
+  const nd = N.get(S.open), d = S.docs.get(S.open);
+  setText($('pShare'), nd && nd.area ? 'Duvar payı: %' + Math.max(1, Math.round(100 * nd.area / (V.W * V.H)))
+    : d && d.k === 'laklak' && isGone(S.open) ? 'Patladı. Duvarında artık çıkmıyor.' : '');
+}
+function paintDraft() {
+  const t = norm($('draft').value, 280), h = $('draftHint'), ok = isShort(t);
+  setText(h, !t ? '' : ok ? 'Kısa söz: LAK alırsa aday olur' : t.length + '/280');
+  h.classList.toggle('ok', ok);
+}
+function syncUi() {
+  const pb = $('playBtn');
+  pb.setAttribute('aria-pressed', S.play ? 'true' : 'false'); pb.setAttribute('aria-label', S.play ? 'Zamanı durdur' : 'Zamanı oynat');
+  $('playIco').setAttribute('d', S.play ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M4 2l10 6-10 6z');
+  let left = 0, g = 0; for (const d of S.docs.values()) if (d.k === 'laklak') isGone(d.id) ? g++ : left++;
+  setText($('hintGone'), g ? ' · ' + g + ' patladı' : '');
+  $('empty').hidden = !(g > 0 && !left); if (!$('empty').hidden) $('hush').hidden = true;
+  $('addBtn').hidden = true;
+  if ($('addBtn').hidden) toggleAdd(false);
+  $('eFileRow').hidden = !ASSETS || S.conn !== 'db';
+}
+function toggleAdd(on) {
+  $('addForm').hidden = !on; $('addBtn').setAttribute('aria-expanded', on ? 'true' : 'false');
+  if (on) $('newLak').focus();
+}
+
+/* ───────────── 12. Input ───────────── */
+function pos(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function startPump(id) { pump.id = id; pump.t0 = performance.now(); wake(); }
+function stopPump() {
+  if (!pump.id) return;
+  const id = pump.id, secs = (performance.now() - pump.t0) / 1000;
+  pump.id = null; addHeat(id, Math.min(3, 0.3 + 0.8 * secs)); wake();
+}
+cv.addEventListener('pointermove', e => {
+  const p = pos(e); ptr.x = p[0]; ptr.y = p[1]; ptr.inside = e.pointerType !== 'touch';
+  const d = ptr.down;
+  if (d && !pump.id && Math.hypot(e.clientX - d.cx, e.clientY - d.cy) > 8) { clearTimeout(d.timer); d.moved = true; }
+  wake();
+});
+cv.addEventListener('pointerleave', () => { ptr.inside = false; wake(); });
+cv.addEventListener('pointerdown', e => {
+  if (e.button) return;
+  kbd = false;
+  const p = pos(e), nd = hit(p[0], p[1]);
+  if (!nd) return;
+  const id = nd.id;
+  ptr.down = { id, t: performance.now(), cx: e.clientX, cy: e.clientY, moved: false, timer: setTimeout(() => startPump(id), 280) };
+  try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  wake();
+});
+function endPress(cancel) {
+  const d = ptr.down; if (!d) return;
+  ptr.down = null; clearTimeout(d.timer);
+  if (pump.id) { stopPump(); return; }
+  if (!cancel && !d.moved && performance.now() - d.t < 600) tap(d.id);
+}
+cv.addEventListener('pointerup', () => endPress(false));
+cv.addEventListener('pointercancel', () => endPress(true));
+cv.addEventListener('contextmenu', e => e.preventDefault());
+// Keyboard: arrows walk to the nearest cell in that direction, Enter pops and opens it.
+cv.addEventListener('keydown', e => {
+  const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (dir) {
+    e.preventDefault(); kbd = true;
+    let cur = N.get(focusId);
+    if (!cur || cur.in < 3) cur = arr.reduce((a, b) => (!a || b.area > a.area ? b : a), null);
+    else {
+      let best = null, bs = Infinity;
+      for (const nd of arr) {
+        if (nd === cur || nd.in < 3) continue;
+        const dx = nd.icx - cur.icx, dy = nd.icy - cur.icy, dist = Math.hypot(dx, dy), along = (dx * dir[0] + dy * dir[1]) / dist;
+        if (along < 0.25) continue;
+        const sc = dist * (1 + 2.5 * (1 - along));
+        if (sc < bs) { bs = sc; best = nd; }
+      }
+      if (best) cur = best;
+    }
+    if (cur) {
+      focusId = cur.id; setText($('srNow'), cur.text);
+      if (cur.icy < wall.scrollTop + 40 || cur.icy > wall.scrollTop + wall.clientHeight - 40) wall.scrollTop = cur.icy - wall.clientHeight / 2;
+    }
+    wake();
+  } else if ((e.key === 'Enter' || e.key === ' ') && focusId && N.has(focusId)) { e.preventDefault(); tap(focusId); }
+});
+cv.addEventListener('focus', wake); cv.addEventListener('blur', wake);
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('addForm').hidden) toggleAdd(false); else if (ixOpen) showIndex(false); else if (S.open) closePanel();
+});
+
+$('pClose').onclick = closePanel;
+$('allBtn').onclick = () => showIndex(!ixOpen);
+$('ixClose').onclick = () => showIndex(false);
+$('ixQ').addEventListener('input', renderIndex);
+$('playBtn').onclick = togglePlay;
+// The strip is a slider over the whole calendar: drag or click to travel, arrows step a day, a week, a month.
+const tauAt = e => { const r = strip.getBoundingClientRect(); return clamp((e.clientX - r.left) / Math.max(1, r.width), 0, 1) * T.end; };
+strip.addEventListener('pointerdown', e => { if (e.button) return; seeking = true; try { strip.setPointerCapture(e.pointerId); } catch (x) {} seekTo = tauAt(e); wake(); });
+strip.addEventListener('pointermove', e => { if (seeking) { seekTo = tauAt(e); wake(); } });
+const endSeek = () => { if (!seeking) return; seeking = false; if (seekTo != null) { const to = seekTo; seekTo = null; seek(to, true); } keepTime(); wake(); };
+strip.addEventListener('pointerup', endSeek); strip.addEventListener('pointercancel', endSeek);
+strip.addEventListener('keydown', e => {
+  const d = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -7, ArrowUp: 7, PageDown: -30, PageUp: 30 }[e.key];
+  if (d) { e.preventDefault(); seek(T.now + d, true); keepTime(); }
+  else if (e.key === 'Home') { e.preventDefault(); seek(0); keepTime(); }
+  else if (e.key === 'End') { e.preventDefault(); seek(T.marks.length ? T.marks[T.marks.length - 1][0] : 0); keepTime(); }
+  else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); togglePlay(); }
+});
+$('addBtn').onclick = () => toggleAdd($('addForm').hidden);
+$('addForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const t = up(norm($('newLak').value, 80)); if (t.length < 2) return;
+  let id = slug(t); if (S.docs.has(id)) id += '-' + Date.now().toString(36).slice(-4);
+  const doc = { k: 'laklak', text: t, at: Date.now() }; if (S.me.id) doc.by = S.me.id;
+  try { await store.put(id, doc); restore(id); pins.set(id, performance.now() + 90e3); $('newLak').value = ''; toggleAdd(false); pendingOpen = null; } catch (err) { fail(err); }   // a saying you add is on your wall at once, even one you had popped
+});
+// Şişir: hold to keep pumping, a plain click (or keyboard) gives one puff.
+const pb = $('pPump');
+pb.addEventListener('pointerdown', e => { if (!e.button && S.open) startPump(S.open); });
+for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) pb.addEventListener(ev, stopPump);
+pb.addEventListener('click', e => { if (e.detail === 0 && S.open) { const nd = N.get(S.open); if (nd) nd.press = Math.min(3, nd.press + 1); addHeat(S.open, 0.6); wake(); } });
+$('pPromote').onclick = () => { if (S.open) promote(S.open); };
+$('pBack').onclick = () => { if (S.open) restore(S.open); };
+$('refill').onclick = refill;
+$('ixBack').onclick = () => {
+  const b = $('ixBack');
+  if (b.dataset.arm) { delete b.dataset.arm; b.textContent = 'Hepsini geri getir'; refill(); return; }
+  b.dataset.arm = '1'; b.textContent = 'Emin misin? Yeniden bas';
+  setTimeout(() => { if (b.dataset.arm) { delete b.dataset.arm; b.textContent = 'Hepsini geri getir'; } }, 3000);
+};
+$('pEdit').onclick = () => {
+  const f = $('editForm'), d = S.docs.get(S.open); if (!d) return;
+  f.hidden = !f.hidden;
+  if (!f.hidden) { $('eOrigin').value = d.origin || ''; $('eLink').value = d.link || ''; $('eFile').value = ''; $('eOrigin').focus(); }
+};
+$('editForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = S.open, d = S.docs.get(id); if (!d) return;
+  const link = $('eLink').value.trim();
+  if (link && !/^https:\/\/\S+$/.test(link)) { say('Bağlantı https:// ile başlamalı.'); $('eLink').focus(); return; }
+  const part = { origin: norm($('eOrigin').value, 400), link };
+  const file = $('eFile').files && $('eFile').files[0];
+  $('eSave').disabled = true;
+  try {
+    if (file && ASSETS) { say('Yükleniyor…', true); const r = await ASSETS.upload(file); part.asset = r.id; part.mime = r.contentType || file.type; }
+    await store.patch(id, part);
+    $('editForm').hidden = true; say('Kaydedildi.');
+  } catch (err) { fail(err); }
+  $('eSave').disabled = false;
+});
+$('eDel').onclick = () => {
+  const b = $('eDel'), id = S.open;
+  if (b.dataset.arm) { delete b.dataset.arm; b.textContent = 'Laklağı sil'; store.del(id).catch(fail); return; }
+  b.dataset.arm = '1'; b.textContent = 'Emin misin? Yeniden bas';
+  setTimeout(() => { if (b.dataset.arm) { delete b.dataset.arm; b.textContent = 'Laklağı sil'; } }, 3000);
+};
+$('draft').addEventListener('input', paintDraft);
+$('draft').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('pForm').requestSubmit(); });
+$('pForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = S.open, t = norm($('draft').value, 280);
+  if (!id || t.length < 2 || !canWrite()) return;
+  const doc = { k: 'yorum', p: id, text: isShort(t) ? up(t) : t, at: Date.now() };
+  if (S.me.id) doc.by = S.me.id; else if (S.conn === 'local') doc.by = '~ben';
+  $('send').disabled = true;
+  try { await store.add(doc); $('draft').value = ''; paintDraft(); }
+  catch (err) { fail(err); if (err && err.code === 'invalid_argument') { S.me.canWrite = false; renderPanel(); } }
+  $('send').disabled = false;
+});
+
+/* ───────────── 13. Boot ───────────── */
+if (window.ResizeObserver) new ResizeObserver(sizeCanvas).observe(wall); else window.addEventListener('resize', sizeCanvas);
+document.addEventListener('visibilitychange', wake);
+setInterval(() => { computeHeat(); if (S.open) renderPanel(); wake(); }, 30000);
+if (window.ResizeObserver) new ResizeObserver(askRiver).observe(strip);
+window.addEventListener('pagehide', keepTime);
+
+function start(saved) {
+  saved = saved || {};
+  let play = !CALM;
+  try { const v = localStorage.getItem('laklak.play'); if (v === '0' || v === '1') play = v === '1'; } catch (e) {}
+  S.play = saved.play != null ? !!saved.play : play;
+  try { const a = JSON.parse(localStorage.getItem('laklak.x') || '[]'); if (Array.isArray(a)) for (const id of a.slice(0, 3000)) if (typeof id === 'string' && id) myPulse.x[id] = 1; } catch (e) {}
+  measureFonts();
+  rebuild();
+  // Where the calendar stands: where this viewer left it, else a day early in May 2018 when the wall is already full.
+  let t0 = T.home;
+  try { const v = parseFloat(localStorage.getItem('laklak.t')); if (isFinite(v) && v >= 0 && v < T.end) t0 = v; } catch (e) {}
+  if (saved.tau != null && isFinite(+saved.tau) && +saved.tau >= 0 && +saved.tau < T.end) t0 = +saved.tau;
+  seek(t0); booted = true; drawRiver(); syncUi();
+  requestAnimationFrame(frame);
+  const inked = () => { measureFonts(); fontOk = true; wake(); };
+  setTimeout(inked, 1500);
+  if (document.fonts && document.fonts.load) document.fonts.load('700 100px Khand').then(inked, inked); else inked();
+  if (typeof saved.draft === 'string') $('draft').value = saved.draft;
+  if (saved.open) { if (S.docs.has(saved.open)) openPanel(saved.open); else pendingOpen = saved.open; }
+  connect();
+}
+// A new version reloads open pages: hand over what would be lost.
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ open: S.open, draft: $('draft').value, play: S.play, tau: T.now }));
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+window.laklak = { state: S, nodes: N, view: V, stage, time: T, seek, lifeOf: (id, tau) => { const s = lifeOf(id, tau == null ? T.now : tau); return [s, PH]; }, dateAt, cap, lead: () => leadId, aliveAt: tau => { const a = []; for (const d of S.docs.values()) if (d.k === 'laklak' && !isGone(d.id)) { const v = lifeOf(d.id, tau); if (v) a.push([d.id, +v.toFixed(4), +PH.toFixed(3)]); } return a; }, archive: BUILTIN, palette: PAL, hueOf, cellAt: hit, bursts, gone: () => { const a = []; for (const d of S.docs.values()) if (d.k === 'laklak' && isGone(d.id)) a.push(d.id); return a; } };   // for debugging from the console
+})();
+</script>
+</body>
+</html>
