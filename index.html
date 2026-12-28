@@ -119,8 +119,8 @@ textarea{resize:vertical;min-height:44px}
   .embed-x.wait{display:flex;min-height:150px;position:relative}
   .embed-x.wait::after{content:'';position:absolute;left:50%;top:50%;width:36px;height:3px;margin:-2px 0 0 -18px;border-radius:2px;background:var(--lak);opacity:.5;animation:wait .9s ease-in-out infinite alternate}
   @keyframes wait{to{opacity:.12;transform:scaleX(.45)}}
-  .embed-m{background:var(--coal);border-bottom:0}
-  .embed-m iframe{height:min(64vh,560px);border:1px solid var(--line);border-radius:10px;background:var(--coal)}      /* its height is then set to what is left of the panel (fillFrames) */
+  .embed-m{display:block;overflow:hidden;height:min(64vh,560px);border:1px solid var(--line);border-radius:10px;background:var(--coal)}      /* its height is then set to what is left of the panel, and the frame is shifted up in it (fillFrames) */
+  .embed-m iframe{height:100%}
   .slot a.hl{font:600 17px/1.3 var(--body);letter-spacing:0;color:var(--paper);border-bottom:0;text-decoration:underline;text-decoration-color:var(--lak);text-underline-offset:3px;overflow-wrap:anywhere}
   .site .acts,.site .origin{display:none}
   .site .p-head{flex-wrap:wrap;gap:8px 10px}
@@ -352,7 +352,7 @@ const big = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '').replace('.'
 // hangs on a tweet's video. A tweet's GIF waits under X's play button, unless the same GIF is also on Tenor (g): then
 // Tenor's own frame, which moves by itself, stands above X's card and the card is shown without its media.
 // A tweet that only quotes a post with a video (nm) is shown with media hidden: the words of both posts and no player.
-// A meme's page on MemeStand (m) is shown as it is, in a frame, from its content on (#content): the picture and what it
+// A meme's page on MemeStand (m) is shown in a frame, from the meme itself on (see memeHead): the picture and what it
 // means. Its links to other sites open in a new tab; MemeStand sends no header against being shown in a frame (28 Dec 2026).
 // A platform's script is fetched once. Where a post cannot be shown here (an article, a tweet that is gone, a script that is
 // blocked), one plain line links to it instead.
@@ -408,20 +408,52 @@ function embedOf(e) {
   if (e.s === 'x') tweetInto(box, e, !!e.nm);
   else if (e.s === 't') box.append(frameOf('https://www.tiktok.com/player/v1/' + e.c + '?autoplay=1&loop=1&rel=0', 'TikTok video'));
   else if (e.s === 'y') box.append(frameOf('https://www.youtube.com/embed/' + e.c + '?autoplay=1&mute=1&playsinline=1&rel=0', 'YouTube video'));
-  else if (e.s === 'm') box.append(frameOf(srcUrl(e) + '#content', 'MemeStand'));
+  else if (e.s === 'm') { const f = frameOf(srcUrl(e) + '#content', 'MemeStand'); f.dataset.t = e.cap || ''; box.append(f); }
   else return plainOf(e);
   return box;
 }
+// MemeStand's page opens with a crumb line and a heading that say the saying once more ("… meme: meaning and origin").
+// The panel is there to show where a saying comes from, so the page is shown from the meme on: the frame is shifted up in
+// its box by the height of those two blocks. A frame of another site cannot be measured, so the same two blocks are laid out
+// here, out of sight, with the same words and with MemeStand's own type and spacing for a narrow window (read from its
+// stylesheet on 28 Dec 2026: crumbs 12px monospace with 44px links, heading 22px/1.28 at weight 650, 10 + 16 px between), and
+// measured instead. Checked against the 25 pages themselves at every width from 262 to 420 px: the same height, to the pixel.
+// Scrolled back up inside the frame, the page's own heading is still there.
+const MS_READ = '"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Liberation Serif","Noto Serif","Times New Roman",serif';
+let msProbe = null, barWide = -1;
+function memeHead(title, w) {
+  if (!msProbe) { msProbe = document.createElement('div'); msProbe.style.cssText = 'all:initial;position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none'; msProbe.attachShadow({ mode: 'open' }); document.body.append(msProbe); }
+  const r = msProbe.shadowRoot;
+  r.innerHTML = '<style>*{box-sizing:border-box}'
+    + '.b{display:block;width:' + w + 'px;padding:8px 14px 32px;font-family:"Courier New",Courier,monospace;font-size:medium;line-height:normal;overflow-wrap:break-word;text-size-adjust:100%;-webkit-text-size-adjust:100%}'
+    + 'nav{display:block;font-size:12px;margin:10px auto 0;max-width:760px}'
+    + 'nav a{display:inline-block;min-height:44px;line-height:44px;padding:0 4px;text-decoration:underline}'
+    + 'main{display:block;max-width:760px;margin:16px auto;font-family:' + MS_READ + ';font-size:18px;line-height:1.65}'
+    + 'article{display:block}'
+    + 'h1{display:block;font-family:' + MS_READ + ';font-size:22px;line-height:1.28;font-weight:650;margin:10px 0 12px}</style>'
+    + '<div class="b"><div id="c"></div><nav><a>MemeStand</a> \u203a <a>Memes A\u2013Z</a> \u203a <span></span></nav><main><article><h1></h1></article></main></div>';
+  r.querySelector('span').textContent = title; r.querySelector('h1').textContent = title + ' meme: meaning and origin';
+  return r.querySelector('h1').getBoundingClientRect().bottom - r.getElementById('c').getBoundingClientRect().top;
+}
+// The width a scroll bar takes from a page where bars are not laid over it (0 on most phones and on a Mac).
+function barW() {
+  if (barWide < 0) { const d = document.createElement('div'); d.style.cssText = 'all:initial;position:absolute;left:-999px;top:-999px;width:120px;height:120px;overflow:scroll'; document.body.append(d); barWide = d.offsetWidth - d.clientWidth; d.remove(); }
+  return barWide;
+}
 // A page shown in a frame takes what is left of the panel under the tag, so that there is one thing to scroll: the page.
-// It is first given all the room down to the panel's lower edge, then drawn in by whatever the panel still overflows
+// Its box is first given all the room down to the panel's lower edge, then drawn in by whatever the panel still overflows
 // (the gap to what follows it in the panel). Under 300 px it stops shrinking and the panel scrolls.
+// HEAD_GAP: the page leaves 12 px between its heading and the meme; the cut falls in the middle of that.
+const HEAD_GAP = 6;
 function fillFrames() {
   const f = document.querySelector('#pMedia .embed-m iframe');
   if (!f || panel.hidden) return;
-  const MIN = 300, room = Math.floor(panel.getBoundingClientRect().bottom - parseFloat(getComputedStyle(panel).paddingBottom) - f.getBoundingClientRect().top + panel.scrollTop);
-  f.style.height = Math.max(MIN, room) + 'px';
+  const box = f.parentNode, MIN = 300, room = Math.floor(panel.getBoundingClientRect().bottom - parseFloat(getComputedStyle(panel).paddingBottom) - box.getBoundingClientRect().top + panel.scrollTop);
+  box.style.height = Math.max(MIN, room) + 'px';
   const over = panel.scrollHeight - panel.clientHeight;
-  if (over > 0 && room - over >= MIN) f.style.height = room - over + 'px';
+  if (over > 0 && room - over >= MIN) box.style.height = room - over + 'px';
+  const cut = f.dataset.t ? Math.round(memeHead(f.dataset.t, box.clientWidth - barW()) + HEAD_GAP) : 0;
+  f.style.height = box.clientHeight + cut + 'px'; f.style.marginTop = -cut + 'px';
 }
 // TikTok's player does not always start by itself, even where its address asks it to (seen on the live page: after a real
 // click it stood on its first frame). It says when it is ready, so the page then asks it to play, without sound: a video
@@ -1595,7 +1627,7 @@ function renderPanel() {
         const slot = el('div', 'slot'), who = el('div', 'who');
         who.append(el('span', 'pf', SRC[e.s]), el('span', '', [whoOf(e), e.t ? gun(e.t * 1000) : ''].filter(Boolean).join(' · ')));
         slot.append(who);
-        if (e.cap) slot.append(el('p', 'cap', e.cap));
+        if (e.cap && e.s !== 'm') slot.append(el('p', 'cap', e.cap));      // a meme page's title says the saying again: not shown
         const a = el('a', i ? 'more' : '', OPEN[e.s]); a.href = srcUrl(e); a.target = '_blank'; a.rel = 'noopener noreferrer';
         slot.append(a, el('span', '', [e.l ? big(e.l) + ' ' + UNIT[e.s] : '', e.via ? e.via + ' üzerinden bulundu' : ''].filter(Boolean).join(' · ')));
         m.append(slot);
